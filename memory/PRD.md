@@ -1,0 +1,50 @@
+# Lingua-script — PRD
+
+## Original Problem Statement
+Cross-platform interactive vocabulary & translation study tool (PWA). Parse text word-by-word into a dynamic interlinear grid with an empty translation cell under each word. Support text/audio import, context-aware word translation via popup selection, unknown-word marking in pale red, local + server translation caching, TTS read-aloud, and auto-save. Branding based on moellerdienst.de (navy #0A2540, light blue #206095, bg #F8F9FA, pale red #FFC8C8), light/dark toggle.
+
+## User Choices
+- Translation engine: **OpenAI** (context-aware, gpt-5.4, Emergent Universal Key)
+- Audio import: **OpenAI Whisper** (whisper-1)
+- TTS: **Browser Web Speech API**
+- Caching: **localStorage + MongoDB server cache**
+- Auth: **None** (open single-user PWA)
+
+## Architecture
+- **Frontend**: React (CRA/craco), Tailwind + shadcn/ui, lucide-react, sonner. Single page `LinguaScript.jsx`. Fonts: Outfit (display), Inter (body), JetBrains Mono (translations).
+- **Backend**: FastAPI, `/api/translate` (OpenAI via emergentintegrations LlmChat, MongoDB `translation_cache`), `/api/transcribe` (Whisper via OpenAISpeechToText).
+- **DB**: MongoDB `translation_cache` keyed by word|source|target.
+
+## User Personas
+- Language learners / students studying texts word-by-word in context.
+- Translators wanting quick contextual candidates and vocabulary export.
+
+## Core Requirements (static)
+- Interlinear word grid, alternating word/translation rows, responsive wrapping.
+- Punctuation preserved in display, stripped for API translation.
+- Click word = mark/unmark (pale red). Click cell = popover with candidates + custom input.
+- Text import (clipboard, .txt, samples), audio import (mic + MP3/WAV), TTS read-aloud.
+- Local + server translation caching. Auto-save workspace to localStorage.
+- Light/dark theme, settings (langs, engine, voice, speed/pitch, font size, autosave).
+
+## Implemented (2026-06 — v1 MVP, tested 100% backend + frontend)
+- Interlinear grid parsing + rendering with dynamic column wrapping.
+- Word marking in pale red with counters; search highlight; "marked only" filter.
+- Context-aware translation popover (OpenAI) with best-match ordering + cached badge + custom input.
+- MongoDB server cache + localStorage auto-save with restore on reload.
+- Text import (clipboard/.txt/4 sample texts) and audio import (Whisper mic + file).
+- Browser TTS with voice/rate/pitch controls; light/dark toggle; CSV vocabulary export; PWA manifest.
+
+## Implemented (2026-06 — v1.1)
+- Bilingual interface (Deutsch/English) with flag toggle in Settings, **default Deutsch**; full i18n across all components (`lib/i18n.js`, `hooks/useI18n.jsx`), persisted in localStorage.
+
+## Backlog / Remaining
+- P1: Additional translation engines (DeepL, Google, LibreTranslate — UI stubs present).
+- P1: Word detail side drawer (definitions, grammar tags, per-word audio).
+- P2: Rate limiting + TTL index on translation_cache.
+- P2: Android APK packaging (currently PWA only).
+- P2: Anki/JSON export formats.
+
+## Next Tasks
+- Wire additional providers when keys provided.
+- Add per-word audio playback in popover.

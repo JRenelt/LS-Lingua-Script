@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState, useCallback } from "react";
+
+export function useTTS() {
+  const [voices, setVoices] = useState([]);
+  const [speaking, setSpeaking] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const utterRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+    const load = () => setVoices(window.speechSynthesis.getVoices());
+    load();
+    window.speechSynthesis.onvoiceschanged = load;
+    return () => {
+      window.speechSynthesis.onvoiceschanged = null;
+    };
+  }, []);
+
+  const stop = useCallback(() => {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    setSpeaking(false);
+    setPaused(false);
+  }, []);
+
+  const speak = useCallback((text, { rate = 0.9, pitch = 0.85, voiceURI, langCode } = {}) => {
+    if (!window.speechSynthesis || !text) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = rate;
+    u.pitch = pitch;
+    const all = window.speechSynthesis.getVoices();
+    let v = null;
+    if (voiceURI) v = all.find((x) => x.voiceURI === voiceURI);
+    if (!v && langCode) v = all.find((x) => x.lang && x.lang.toLowerCase().startsWith(langCode));
+    if (v) {
+      u.voice = v;
+      u.lang = v.lang;
+    } else if (langCode) {
+      u.lang = langCode;
+    }
+    u.onend = () => {
+      setSpeaking(false);
+      setPaused(false);
+    };
+    u.onerror = () => {
+      setSpeaking(false);
+      setPaused(false);
+    };
+    utterRef.current = u;
+    setSpeaking(true);
+    setPaused(false);
+    window.speechSynthesis.speak(u);
+  }, []);
+
+  const pauseResume = useCallback(() => {
+    if (!window.speechSynthesis) return;
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      setPaused(false);
+    } else if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.pause();
+      setPaused(true);
+    }
+  }, []);
+
+  return { voices, speaking, paused, speak, stop, pauseResume, supported: typeof window !== "undefined" && !!window.speechSynthesis };
+}

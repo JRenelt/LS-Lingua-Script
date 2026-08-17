@@ -1,0 +1,132 @@
+{
+  "project_info": {
+    "app_name": "Lingua-script",
+    "app_type": "PWA Language Learning & Interlinear Vocabulary Tool",
+    "target_audience": "Language learners, translators, students, polyglots needing context-based word-by-word translation and audio tools",
+    "core_goal": "Parse texts into dynamic interlinear word grids with alternating translation cells, quick translation suggestions, unknown word marking in pale red (#FFC8C8), audio import, text-to-speech, local auto-save, and settings."
+  },
+  "theme_and_colors": {
+    "mode_toggle": "Switchable Light and Dark Mode (default: Light, with high-contrast Dark Navy theme)",
+    "color_archetype": "Swiss & Authority High-Contrast / Educational Precision",
+    "palette": {
+      "light": {
+        "primary_navy": "#0A2540",
+        "secondary_light_blue": "#206095",
+        "background": "#F8F9FA",
+        "surface_card": "#FFFFFF",
+        "surface_subtle": "#F1F5F9",
+        "border_subtle": "#E2E8F0",
+        "border_active": "#206095",
+        "text_primary": "#0A2540",
+        "text_muted": "#64748B",
+        "accent_pale_red": "#FFC8C8",
+        "accent_pale_red_text": "#7A1C1C",
+        "accent_pale_red_border": "#FCA5A5",
+        "highlight_word": "#FEF08A",
+        "audio_wave_active": "#206095",
+        "success_green": "#10B981"
+      },
+      "dark": {
+        "primary_navy": "#0A2540",
+        "secondary_light_blue": "#38BDF8",
+        "background": "#061320",
+        "surface_card": "#0A2540",
+        "surface_subtle": "#113254",
+        "border_subtle": "#1E4A78",
+        "border_active": "#38BDF8",
+        "text_primary": "#F8F9FA",
+        "text_muted": "#94A3B8",
+        "accent_pale_red": "#3A1B22",
+        "accent_pale_red_text": "#FECDD3",
+        "accent_pale_red_border": "#9F1239",
+        "highlight_word": "#854D0E",
+        "audio_wave_active": "#38BDF8",
+        "success_green": "#34D399"
+      }
+    },
+    "forbidden_colors": ["#7351B7", "#1B93A4"]
+  },
+  "typography": {
+    "headline_font": "Cabinet Grotesk / Outfit / System Sans Display (font-sans font-bold)",
+    "body_font": "Inter / System Sans (font-sans)",
+    "interlinear_source_font": "font-medium text-slate-900 dark:text-slate-100 text-base md:text-lg tracking-tight",
+    "interlinear_target_font": "font-mono text-xs md:text-sm text-sky-700 dark:text-sky-300 italic",
+    "font_rules": [
+      "Use bold display fonts for headers and section titles.",
+      "Source words must be clear, crisp, and elevated (text-base to text-lg).",
+      "Translation cells beneath source words must be styled with subtle distinction (smaller, italic or monospaced/clean sans with distinct hue) so interlinear alignment is visually obvious.",
+      "Always set tracking-tight on major headings and labels."
+    ]
+  },
+  "layout_and_grid_system": {
+    "interlinear_grid_structure": {
+      "concept": "Dynamic flex/grid row wrapping where each source word sits directly above its corresponding translation cell.",
+      "wrapping": "Flex wrap container with align-items start. Each word-unit container width adjusts automatically based on word length.",
+      "alternating_rows": "Under every word cell is a linked translation cell. Clicking an empty translation cell triggers a contextual popover or drawer with multi-translation options.",
+      "dynamic_columns": "Adapts smoothly to screen width from mobile (3-4 words per line) to ultra-wide desktop (10+ words per line) with natural text reflow."
+    },
+    "page_structure": {
+      "header": "Sticky navigation header containing App Title (Lingua-script), PWA status icon, Mode toggle, Quick Stats, Settings button, and Central Audio TTS play controls.",
+      "toolbar": "Text Import Trigger (Clipboard, .txt file drag-and-drop modal), Audio Import Trigger (Microphone recorder & MP3 file upload), Filter/Search bar (e.g. show marked only), and Clear/Reset button.",
+      "main_workspace": "Interactive Interlinear Word Canvas with sentence/paragraph segmentation and inline translation popovers.",
+      "side_drawer_or_panel": "Word detail side drawer for rich dictionary definitions, grammatical tags, alternative translations, audio playback speed, and export options (Anki/CSV/JSON)."
+    }
+  },
+  "key_features_to_implement": {
+    "text_import": {
+      "clipboard": "One-click 'Paste from Clipboard' with instant text cleanup & parsing.",
+      "txt_file_upload": "Drag-and-drop .txt file reader with file encoding detection.",
+      "preset_texts": "Provide pre-loaded sample texts (German, English, French, Spanish, Italian) for instant demoing."
+    },
+    "audio_import_and_tts": {
+      "microphone_recording": "In-browser live microphone audio recorder with visual sound wave animation.",
+      "mp3_file_upload": "Upload MP3/WAV audio files with built-in audio player and sync controls.",
+      "central_tts": "Text-to-Speech engine utilizing browser Web Speech API with language detection, pitch, and rate control."
+    },
+    "interlinear_grid_interaction": {
+      "word_click_marking": "Clicking a source word toggles its marked state (styled in Pale Red #FFC8C8 background with accessible dark red text in light mode, deep crimson outline in dark mode).",
+      "translation_cell_popup": "Clicking an empty or existing translation cell opens a popover containing top 3-4 translation suggestions, custom text input, AI context translation button, and 'mark as learned' action.",
+      "dynamic_auto_save": "All edits, translations, and marked words automatically sync to localStorage with status indicator ('Draft saved')."
+    },
+    "pwa_and_settings": {
+      "pwa_support": "Install prompt banner, service worker offline status detection, and persistent cache.",
+      "settings_modal": "Select Target Language, Preferred Translation Provider (Mock/Local, DeepL Mock, OpenAI Mock), TTS Speed, Font Size, and Auto-save toggle."
+    }
+  },
+  "image_urls": {
+    "hero_banner": "https://images.pexels.com/photos/14814060/pexels-photo-14814060.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "dictionary_bg": "https://images.pexels.com/photos/159581/dictionary-reference-book-learning-meaning-159581.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "learn_tiles": "https://images.unsplash.com/photo-1673515334386-2b24073bb22f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwxfHxsYW5ndWFnZSUyMGxlYXJuaW5nJTIwdm9jYWJ1bGFyeSUyMHJlYWRpbmclMjBhdWRpbyUyMHN0dWR5fGVufDB8fHx8MTc4Njk2MTYxNHww&ixlib=rb-4.1.0&q=85"
+  },
+  "component_guidelines": {
+    "file_extension": "React JS (.js / .jsx)",
+    "shadcn_components": "Use Shadcn JS components: Dialog, Popover, DropdownMenu, Tabs, Select, Switch, Slider, Tooltip, Sheet, Button, Input, Card, Badge, Progress, Toast (Sonner).",
+    "icons": "Lucide React icons (lucide-react): Volume2, Mic, Upload, Clipboard, Settings, Moon, Sun, Check, Sparkles, BookOpen, Bookmark, Trash2, Play, Pause, Download, Globe, RefreshCw.",
+    "testing_attributes": "All interactive elements, buttons, inputs, tabs, and word cells MUST include data-testid attributes in kebab-case."
+  },
+  "data_testid_conventions": {
+    "examples": {
+      "app_header": "data-testid=\"app-header\"",
+      "mode_toggle_button": "data-testid=\"theme-toggle-button\"",
+      "text_import_clipboard_button": "data-testid=\"import-clipboard-button\"",
+      "text_import_file_input": "data-testid=\"import-file-input\"",
+      "audio_record_button": "data-testid=\"audio-record-button\"",
+      "audio_upload_input": "data-testid=\"audio-upload-input\"",
+      "tts_play_button": "data-testid=\"tts-play-button\"",
+      "source_word_cell": "data-testid=\"source-word-cell-{index}\"",
+      "translation_cell": "data-testid=\"translation-cell-{index}\"",
+      "translation_popup": "data-testid=\"translation-suggestion-popover\"",
+      "translation_option": "data-testid=\"translation-option-{index}\"",
+      "settings_button": "data-testid=\"settings-open-button\"",
+      "export_vocabulary_button": "data-testid=\"export-vocabulary-button\""
+    }
+  },
+  "instructions_to_main_agent": [
+    "Ensure the layout is clean, highly legible, and optimized for reading long texts or studying vocabulary.",
+    "Implement the alternating word/translation grid dynamically so source words are always directly on top of their translation boxes.",
+    "Make pale red (#FFC8C8) marking look high-quality with subtle inner borders and high contrast text (never default ugly red).",
+    "Provide interactive sample texts (e.g. short story in German or French) on initial load so the user sees a rich interlinear grid immediately.",
+    "Support full offline caching via PWA standards and localStorage synchronization.",
+    "Follow all rules in UNIVERSAL GUIDELINES FOR MAIN AGENT."
+  ]
+}
