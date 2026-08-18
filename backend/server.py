@@ -160,7 +160,9 @@ async def transcribe(file: UploadFile = File(...), language: Optional[str] = For
         if language:
             kwargs["language"] = language
         response = await stt.transcribe(**kwargs)
-        text = getattr(response, "text", None) or str(response)
+        text = getattr(response, "text", "")
+        if text is None:
+            text = ""
     except Exception as e:
         logger.error(f"Transcription error: {e}")
         raise HTTPException(status_code=502, detail=f"Transcription failed: {e}")

@@ -97,13 +97,58 @@ def test_transcribe_missing_file():
     assert r.status_code in (400, 422)
 
 
-def test_transcribe_with_audio():
+def _assert_no_repr_leak(text: str):
+    """Ensure the response text is NOT a Python object repr leak."""
+    assert "TranscriptionResponse" not in text, f"Object repr leaked: {text!r}"
+    assert "TranscriptionUsage" not in text, f"Object repr leaked: {text!r}"
+    assert "usage=" not in text, f"Object repr leaked: {text!r}"
+
+
+def test_transcribe_silent_wav_returns_empty_string():
+    """BUG FIX: silent WAV must return {'text': ''}, NOT str(response) object repr."""
     wav_bytes = _make_wav_bytes()
-    files = {"file": ("test.wav", wav_bytes, "audio/wav")}
-    r = requests.post(f"{API}/transcribe", files=files, timeout=60)
-    # Whisper may return empty text for silence, but should not 500.
-    assert r.status_code in (200, 502), r.text
-    if r.status_code == 200:
-        data = r.json()
-        assert "text" in data
-        assert isinstance(data["text"], str)
+    files = {"file": ("silent.wav", wav_bytes, "audio/wav")}
+    r = requests.post(f"{API}/transcribe", files=files, timeout=90)
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert "text" in data
+    assert isinstance(data["text"], str)
+    _assert_no_repr_leak(data["text"])
+    # Silent audio -> whisper returns empty or trivial. Must NOT be an object repr.
+    assert len(data["text"]) < 50, f"Silent audio produced unexpectedly long text: {data['text']!r}"
+
+
+def _generate_speech_mp3():
+    """Generate a real speech MP3 saying 'Hello world, this is a test' via gTTS."""
+    from gtts import gTTS
+    import tempfile
+    tts = gTTS("Hello world, this is a test", lang="en")
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".mp3")
+    tts.save(tmp.name)
+    with open(tmp.name, "rb") as f:
+        return f.read()
+
+
+def test_transcribe_real_speech_returns_clean_text():
+    """BUG FIX: real speech must return clean transcript text, no object repr."""
+    try:
+        mp3_bytes = _generate_speech_mp3()
+    except Exception as e:
+        pytest.skip(f"gTTS unavailable (no network?): {e}")
+    files = {"file": ("hello.mp3", mp3_bytes, "audio/mpeg")}
+    r = requests.post(f"{API}/transcribe", files=files, timeout=120)
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert "text" in data
+    text = data["text"]
+    assert isinstance(text, str)
+    _assert_no_repr_leak(text)
+    # Should contain at least one expected word
+    low = text.lower()
+    assert any(w in low for w in ["hello", "world", "test"]), f"Transcript missing expected words: {text!r}"
+
+
+def test_transcribe_missing_file_returns_422():
+    """BUG FIX: no file -> 422 validation error, NOT 500 crash."""
+    r = requests.post(f"{API}/transcribe", data={})
+    assert r.status_code == 422, f"Expected 422, got {r.status_code}: {r.text}"
