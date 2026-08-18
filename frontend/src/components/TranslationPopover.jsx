@@ -41,7 +41,7 @@ export const TranslationPopover = ({ token, index, context, value, settings, onS
         setLoading(false);
       }
     },
-    [token.clean, context, settings.sourceLang, settings.targetLang, loading, fetched]
+    [token.clean, context, settings.sourceLang, settings.targetLang, loading, fetched, t]
   );
 
   const handleOpenChange = (o) => {
@@ -103,7 +103,7 @@ export const TranslationPopover = ({ token, index, context, value, settings, onS
           <div className="space-y-1 mb-2">
             {options.map((opt, i) => (
               <button
-                key={i}
+                key={`${opt}-${i}`}
                 data-testid={`translation-option-${i}`}
                 onClick={() => pick(opt)}
                 className={`w-full text-left px-2.5 py-1.5 rounded-lg text-sm transition-colors flex items-center justify-between group ${

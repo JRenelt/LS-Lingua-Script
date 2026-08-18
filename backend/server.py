@@ -154,6 +154,7 @@ async def transcribe(file: UploadFile = File(...), language: Optional[str] = For
     buffer = io.BytesIO(contents)
     buffer.name = file.filename or "audio.mp3"
 
+    text = ""
     try:
         stt = OpenAISpeechToText(api_key=EMERGENT_LLM_KEY)
         kwargs = {"file": buffer, "model": "whisper-1", "response_format": "json"}
