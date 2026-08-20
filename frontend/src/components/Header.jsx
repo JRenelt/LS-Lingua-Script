@@ -31,10 +31,10 @@ export const Header = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 flex-wrap">
         <div className="flex items-center gap-2.5 mr-auto">
           <img
-            src="/favicon.svg"
+            src="/logo.png"
             alt="Lingua-script Logo"
             data-testid="app-logo"
-            className="h-9 w-9 rounded-xl ring-1 ring-white/20 shadow-sm"
+            className="h-9 w-9 rounded-xl ring-1 ring-white/20 shadow-sm object-cover"
           />
           <div className="leading-tight">
             <h1 className="font-display font-extrabold text-lg sm:text-xl tracking-tight">
