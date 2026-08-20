@@ -51,6 +51,7 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 - **Save/Load workspace** as JSON file (`linguascript_<title>_<timestamp>.json`).
 - **Anki export** (`Anki_<title>_<timestamp>.csv`, front/back/context) + **Anki import** (loads words as marked vocab with translations).
 - Stable word-occurrence token IDs (`parser.js`) so translations/marks survive edits.
+- **Fix (insertBefore crash):** disabled Chrome/Google auto-translate app-wide (`<meta name="google" content="notranslate">` via App.js React-19 head hoisting, `translate="no"` + `notranslate` class on `<html>` via useI18n) — auto-translate was rewriting German text nodes and breaking React reconciliation. Favicon rendered via React tree (App.js) instead of manual head injection.
 
 ## Backlog / Remaining
 - P1: DeepL & Google Translate engines (need user API keys; UI stubs present).

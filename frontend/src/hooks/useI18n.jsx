@@ -12,6 +12,9 @@ export function I18nProvider({ children }) {
   useEffect(() => {
     localStorage.setItem("lingua-ui-lang", lang);
     document.documentElement.lang = lang;
+    // Block Google/Chrome auto-translate app-wide to avoid DOM mutation crashes.
+    document.documentElement.setAttribute("translate", "no");
+    document.documentElement.classList.add("notranslate");
   }, [lang]);
 
   const t = useCallback((key, params) => translate(lang, key, params), [lang]);

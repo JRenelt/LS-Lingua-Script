@@ -96,11 +96,12 @@ export const Header = ({
 
           <div
             data-testid="save-status"
-            className="hidden sm:flex items-center gap-1 text-[11px] text-sky-100/80 px-2"
+            className="hidden sm:flex items-center gap-1 text-[11px] text-sky-100/80 px-2 notranslate"
+            translate="no"
             title="Auto-save"
           >
             {savedStatus === "saved" ? <Cloud className="h-3.5 w-3.5" /> : <CloudOff className="h-3.5 w-3.5" />}
-            {savedStatus === "saved" ? t("header.saved") : "…"}
+            <span>{savedStatus === "saved" ? t("header.saved") : "…"}</span>
           </div>
 
           <Button

@@ -1,0 +1,46 @@
+{
+  "summary": "Verified notranslate mitigations at runtime and ran regression on the import + autosave-status flow that previously crashed with insertBefore/NotFoundError. All runtime mitigations are applied; zero uncaught runtime errors and zero console errors across two consecutive imports with the Cloud/CloudOff autosave transition. Light re-verify of mark-word and translation popover still works.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "verifications": {
+    "runtime_mitigations": {
+      "documentElement.translate": "no",
+      "documentElement.classList contains 'notranslate'": true,
+      "meta[name=google][content=notranslate] in <head>": true,
+      "html lang": "de",
+      "favicon link present": "/favicon.svg",
+      "GET /favicon.svg": "200 image/svg+xml"
+    },
+    "regression_import_flow": {
+      "1st_import_apply_click": "ok",
+      "grid_cells_after_1st_import": 12,
+      "waited_ms_for_autosave_transition": 2800,
+      "2nd_import_apply_click": "ok",
+      "grid_cells_after_2nd_import": 12,
+      "console_errors": 0,
+      "page_uncaught_errors": 0,
+      "insertBefore_NotFoundError_seen": false
+    },
+    "light_reverify": {
+      "stat_marked_before": "0 markiert",
+      "stat_marked_after_source_word_click": "1 markiert",
+      "translation_popover_opens": true,
+      "openai_suggestions_visible": true
+    }
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Playwright/headless Chromium cannot exercise Chrome's Google Translate, so this test is a regression guard rather than a direct reproduction of the user's crash. The runtime mitigations (translate='no' + notranslate class + meta google notranslate + <span> wrap around Header dynamic save-status text) are correctly applied at runtime, which is the actual signal that will suppress Google Translate DOM rewrites in a real user's Chrome and thereby prevent React reconciliation's insertBefore NotFoundError."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration 4 targeted regression for the insertBefore NotFoundError caused by Chrome auto-translate. Confirmed all four runtime notranslate mitigations are present and the import+autosave transition runs clean twice. Do not re-run full 11-feature suite; iteration_2 already covered that."
+}
