@@ -22,12 +22,13 @@ export function useTTS() {
     setPaused(false);
   }, []);
 
-  const speak = useCallback((text, { rate = 0.9, pitch = 0.85, voiceURI, langCode } = {}) => {
+  const speak = useCallback((text, { rate = 0.9, pitch = 0.85, voiceURI, langCode, volume = 1 } = {}) => {
     if (!window.speechSynthesis || !text) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.rate = rate;
     u.pitch = pitch;
+    u.volume = Math.max(0, Math.min(1, volume));
     const all = window.speechSynthesis.getVoices();
     let v = null;
     if (voiceURI) v = all.find((x) => x.voiceURI === voiceURI);
@@ -52,6 +53,26 @@ export function useTTS() {
     window.speechSynthesis.speak(u);
   }, []);
 
+  // Fire-and-forget: speak a short word without changing play/pause UI state.
+  const speakWord = useCallback((text, { rate = 0.9, pitch = 0.9, voiceURI, langCode, volume = 1 } = {}) => {
+    if (!window.speechSynthesis || !text) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = rate;
+    u.pitch = pitch;
+    u.volume = Math.max(0, Math.min(1, volume));
+    const all = window.speechSynthesis.getVoices();
+    let v = null;
+    if (voiceURI) v = all.find((x) => x.voiceURI === voiceURI);
+    if (!v && langCode) v = all.find((x) => x.lang && x.lang.toLowerCase().startsWith(langCode));
+    if (v) {
+      u.voice = v;
+      u.lang = v.lang;
+    } else if (langCode) {
+      u.lang = langCode;
+    }
+    window.speechSynthesis.speak(u);
+  }, []);
+
   const pauseResume = useCallback(() => {
     if (!window.speechSynthesis) return;
     if (window.speechSynthesis.paused) {
@@ -63,5 +84,14 @@ export function useTTS() {
     }
   }, []);
 
-  return { voices, speaking, paused, speak, stop, pauseResume, supported: typeof window !== "undefined" && !!window.speechSynthesis };
+  return {
+    voices,
+    speaking,
+    paused,
+    speak,
+    speakWord,
+    stop,
+    pauseResume,
+    supported: typeof window !== "undefined" && !!window.speechSynthesis,
+  };
 }

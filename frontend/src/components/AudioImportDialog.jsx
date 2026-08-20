@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { transcribeAudio } from "../lib/api";
 import { useI18n } from "../hooks/useI18n";
 
-export const AudioImportDialog = ({ open, onOpenChange, onTranscribed, sourceLangCode }) => {
+export const AudioImportDialog = ({ open, onOpenChange, onTranscribed, onError, sourceLangCode }) => {
   const { t } = useI18n();
   const [recording, setRecording] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -31,6 +31,7 @@ export const AudioImportDialog = ({ open, onOpenChange, onTranscribed, sourceLan
       else toast.info(t("toast.noSpeech"));
     } catch (e) {
       toast.error(e?.response?.data?.detail || t("toast.transcribeFail"));
+      onError?.(e?.response?.data?.detail);
     } finally {
       setLoading(false);
     }

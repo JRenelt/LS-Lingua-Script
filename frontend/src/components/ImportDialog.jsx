@@ -45,13 +45,13 @@ export const ImportDialog = ({ open, onOpenChange, onImport }) => {
     e.target.value = "";
   };
 
-  const apply = (value, lang) => {
+  const apply = (value, lang, sampleTitle) => {
     const content = value ?? text;
     if (!content.trim()) {
       toast.error(t("toast.nothingImport"));
       return;
     }
-    onImport(content.trim(), lang);
+    onImport(content.trim(), lang, sampleTitle);
     setText("");
     onOpenChange(false);
   };
@@ -110,7 +110,7 @@ export const ImportDialog = ({ open, onOpenChange, onImport }) => {
               <Card
                 key={s.title}
                 data-testid={`sample-${s.lang.toLowerCase()}`}
-                onClick={() => apply(s.text, s.lang)}
+                onClick={() => apply(s.text, s.lang, s.title)}
                 className="p-3 cursor-pointer hover:border-accent transition-colors group"
               >
                 <p className="text-[10px] uppercase tracking-wider text-accent font-semibold">{s.lang}</p>

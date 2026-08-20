@@ -8,10 +8,10 @@ import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
 import { Loader2, Sparkles, Check, X, Zap, RefreshCw } from "lucide-react";
 import { translateWord } from "../lib/api";
-import { toast } from "sonner";
+import { idbGet, idbSet, cacheKey } from "../lib/idbCache";
 import { useI18n } from "../hooks/useI18n";
 
-export const TranslationPopover = ({ token, index, context, value, settings, onSelect }) => {
+export const TranslationPopover = ({ token, index, context, value, settings, onSelect, onError }) => {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -25,23 +25,37 @@ export const TranslationPopover = ({ token, index, context, value, settings, onS
       if (loading) return;
       if (fetched && !force) return;
       setLoading(true);
+      const key = cacheKey(token.clean, settings.sourceLang, settings.targetLang, settings.provider);
       try {
+        if (!force) {
+          const hit = await idbGet(key);
+          if (hit && hit.length) {
+            setOptions(hit);
+            setCached(true);
+            setFetched(true);
+            setLoading(false);
+            return;
+          }
+        }
         const res = await translateWord({
           word: token.clean,
           context,
           sourceLang: settings.sourceLang,
           targetLang: settings.targetLang,
+          provider: settings.provider,
         });
-        setOptions(res.translations || []);
+        const list = res.translations || [];
+        setOptions(list);
         setCached(res.cached);
         setFetched(true);
+        if (list.length) idbSet(key, list);
       } catch (e) {
-        toast.error(e?.response?.data?.detail || t("toast.translateFail"));
+        onError?.(e?.response?.data?.detail);
       } finally {
         setLoading(false);
       }
     },
-    [token.clean, context, settings.sourceLang, settings.targetLang, loading, fetched]
+    [token.clean, context, settings.sourceLang, settings.targetLang, settings.provider, loading, fetched, onError]
   );
 
   const handleOpenChange = (o) => {

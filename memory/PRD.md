@@ -38,12 +38,25 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 ## Implemented (2026-06 — v1.1)
 - Bilingual interface (Deutsch/English) with flag toggle in Settings, **default Deutsch**; full i18n across all components (`lib/i18n.js`, `hooks/useI18n.jsx`), persisted in localStorage.
 
+## Implemented (2026-06 — v1.2 — tested 100% backend + frontend, iteration_2)
+- **LS favicon** (`public/favicon.svg` + runtime injection in `index.js`) + PWA icon (`public/logo.png`).
+- **Accessibility mode** toggle in Settings (high contrast, strong focus rings, legible cells; adds `.a11y-mode` to `<html>`).
+- **Edit function** (`EditDialog.jsx`): edit title + full text, insert a word at the cursor position incl. via microphone (Whisper).
+- **LibreTranslate** engine added (backend `_translate_libre` with mirror fallback chain: disroot → argosopentech → vern.cc; env `LIBRETRANSLATE_URL`). OpenAI + LibreTranslate both selectable in Settings. DeepL/Google remain stubs (need API keys).
+- **Dismissible error banner** (`ErrorBanner.jsx`) shown when a translation/transcription service is unreachable (with offline detection).
+- **IndexedDB client-side word cache** (`lib/idbCache.js`) layered before server cache; shows "cached" badge.
+- **Pronounce-on-mark**: marking a word plays its pronunciation via browser TTS (source-language voice).
+- **On-page volume control** (Header popover + Settings slider); `ttsVolume` in settings.
+- **Title per text** (auto-derived / from sample / editable in toolbar) used in export filenames.
+- **Save/Load workspace** as JSON file (`linguascript_<title>_<timestamp>.json`).
+- **Anki export** (`Anki_<title>_<timestamp>.csv`, front/back/context) + **Anki import** (loads words as marked vocab with translations).
+- Stable word-occurrence token IDs (`parser.js`) so translations/marks survive edits.
+
 ## Backlog / Remaining
-- P1: Additional translation engines (DeepL, Google, LibreTranslate — UI stubs present).
+- P1: DeepL & Google Translate engines (need user API keys; UI stubs present).
 - P1: Word detail side drawer (definitions, grammar tags, per-word audio).
 - P2: Rate limiting + TTL index on translation_cache.
 - P2: Android APK packaging (currently PWA only).
-- P2: Anki/JSON export formats.
 
 ## Next Tasks
 - Wire additional providers when keys provided.

@@ -25,9 +25,9 @@ import { useI18n } from "../hooks/useI18n";
 
 const PROVIDERS = [
   { value: "openai", key: "provider.openai", enabled: true },
+  { value: "libre", key: "provider.libre", enabled: true },
   { value: "deepl", name: "DeepL", enabled: false },
   { value: "google", name: "Google Translate", enabled: false },
-  { value: "libre", name: "LibreTranslate", enabled: false },
 ];
 
 export const SettingsDialog = ({ open, onOpenChange, settings, onChange, voices, onPreviewVoice }) => {
@@ -155,6 +155,19 @@ export const SettingsDialog = ({ open, onOpenChange, settings, onChange, voices,
             />
           </div>
 
+          <div className="space-y-2">
+            <div className="flex justify-between">
+              <Label>{t("settings.volume")}</Label>
+              <span className="text-xs font-mono text-muted-foreground">{Math.round((settings.ttsVolume ?? 1) * 100)}%</span>
+            </div>
+            <Slider
+              data-testid="setting-tts-volume"
+              min={0} max={1} step={0.05}
+              value={[settings.ttsVolume ?? 1]}
+              onValueChange={([v]) => set({ ttsVolume: v })}
+            />
+          </div>
+
           <Separator />
 
           <div className="space-y-1.5">
@@ -178,6 +191,18 @@ export const SettingsDialog = ({ open, onOpenChange, settings, onChange, voices,
               data-testid="setting-autosave"
               checked={settings.autosave}
               onCheckedChange={(v) => set({ autosave: v })}
+            />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div>
+              <Label>{t("settings.a11y")}</Label>
+              <p className="text-xs text-muted-foreground">{t("settings.a11yHint")}</p>
+            </div>
+            <Switch
+              data-testid="setting-a11y"
+              checked={!!settings.a11y}
+              onCheckedChange={(v) => set({ a11y: v })}
             />
           </div>
 

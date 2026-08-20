@@ -1,15 +1,38 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Toggle } from "../components/ui/toggle";
-import { FileText, Mic, Bookmark, Trash2, Search, Download } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "../components/ui/dropdown-menu";
+import {
+  FileText,
+  Mic,
+  Bookmark,
+  Trash2,
+  Search,
+  Pencil,
+  FolderDown,
+  FolderUp,
+  FileDown,
+  FileUp,
+  ChevronDown,
+} from "lucide-react";
 import { useI18n } from "../hooks/useI18n";
 
 export const Toolbar = ({
   onOpenImport,
   onOpenAudio,
+  onOpenEdit,
   onClear,
-  onExport,
+  onSaveWorkspace,
+  onLoadWorkspace,
+  onExportAnki,
+  onImportAnki,
   showMarkedOnly,
   onToggleMarked,
   search,
@@ -17,8 +40,13 @@ export const Toolbar = ({
   hasText,
   sourceLang,
   targetLang,
+  title,
+  onTitleChange,
 }) => {
   const { t } = useI18n();
+  const wsRef = useRef(null);
+  const ankiRef = useRef(null);
+
   return (
     <div
       data-testid="toolbar"
@@ -39,6 +67,25 @@ export const Toolbar = ({
       >
         <Mic className="h-4 w-4" /> {t("toolbar.audioToText")}
       </Button>
+      <Button
+        data-testid="edit-open-button"
+        variant="outline"
+        onClick={onOpenEdit}
+        disabled={!hasText}
+        className="rounded-full gap-2 font-medium"
+      >
+        <Pencil className="h-4 w-4" /> {t("toolbar.edit")}
+      </Button>
+
+      {hasText && (
+        <Input
+          data-testid="text-title-input"
+          value={title}
+          onChange={(e) => onTitleChange(e.target.value)}
+          placeholder={t("toolbar.titlePlaceholder")}
+          className="h-9 w-40 sm:w-52 rounded-full font-display font-medium"
+        />
+      )}
 
       <div className="flex items-center gap-2 ml-auto flex-wrap">
         <span className="text-xs font-mono text-muted-foreground hidden lg:inline">
@@ -64,17 +111,31 @@ export const Toolbar = ({
         >
           <Bookmark className="h-4 w-4" /> {t("toolbar.marked")}
         </Toggle>
-        <Button
-          data-testid="export-vocabulary-button"
-          variant="ghost"
-          size="icon"
-          onClick={onExport}
-          disabled={!hasText}
-          className="rounded-full"
-          title={t("toolbar.exportTitle")}
-        >
-          <Download className="h-4 w-4" />
-        </Button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button data-testid="file-menu-button" variant="outline" className="rounded-full gap-1 h-9">
+              <FolderDown className="h-4 w-4" /> {t("toolbar.file")}
+              <ChevronDown className="h-3.5 w-3.5" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem data-testid="save-workspace-item" disabled={!hasText} onClick={onSaveWorkspace}>
+              <FolderDown className="h-4 w-4 mr-2" /> {t("toolbar.saveWorkspace")}
+            </DropdownMenuItem>
+            <DropdownMenuItem data-testid="load-workspace-item" onClick={() => wsRef.current?.click()}>
+              <FolderUp className="h-4 w-4 mr-2" /> {t("toolbar.loadWorkspace")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem data-testid="export-anki-item" disabled={!hasText} onClick={onExportAnki}>
+              <FileDown className="h-4 w-4 mr-2" /> {t("toolbar.exportAnki")}
+            </DropdownMenuItem>
+            <DropdownMenuItem data-testid="import-anki-item" onClick={() => ankiRef.current?.click()}>
+              <FileUp className="h-4 w-4 mr-2" /> {t("toolbar.importAnki")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         <Button
           data-testid="clear-button"
           variant="ghost"
@@ -86,6 +147,31 @@ export const Toolbar = ({
         >
           <Trash2 className="h-4 w-4" />
         </Button>
+
+        <input
+          ref={wsRef}
+          data-testid="load-workspace-input"
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) onLoadWorkspace(f);
+            e.target.value = "";
+          }}
+        />
+        <input
+          ref={ankiRef}
+          data-testid="import-anki-input"
+          type="file"
+          accept=".csv,.txt,text/csv,text/plain"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) onImportAnki(f, f.name);
+            e.target.value = "";
+          }}
+        />
       </div>
     </div>
   );

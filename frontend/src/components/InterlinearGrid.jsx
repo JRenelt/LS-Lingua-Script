@@ -14,6 +14,7 @@ export const InterlinearGrid = ({
   showMarkedOnly,
   onToggleMark,
   onSetTranslation,
+  onError,
 }) => {
   const { t } = useI18n();
   const q = (search || "").trim().toLowerCase();
@@ -52,7 +53,7 @@ export const InterlinearGrid = ({
             >
               <button
                 data-testid={`source-word-cell-${i}`}
-                onClick={() => onToggleMark(token.id)}
+                onClick={() => onToggleMark(token.id, token.raw)}
                 className={`source-word ${sizeClass} ${isMarked ? "marked" : ""}`}
                 style={matches ? { outline: "2px solid #facc15", outlineOffset: "1px" } : undefined}
                 title={t("word.markTitle")}
@@ -66,6 +67,7 @@ export const InterlinearGrid = ({
                 value={value}
                 settings={settings}
                 onSelect={(val) => onSetTranslation(token.id, val)}
+                onError={onError}
               />
             </div>
           );

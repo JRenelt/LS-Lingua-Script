@@ -6,7 +6,7 @@ import struct
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL") or "https://vocab-grid-1.preview.emergentagent.com"
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL") or "https://word-parser-2.preview.emergentagent.com"
 BASE_URL = BASE_URL.rstrip("/")
 API = f"{BASE_URL}/api"
 
@@ -89,6 +89,39 @@ def _make_wav_bytes():
         frames = b"".join(struct.pack("<h", 0) for _ in range(4800))
         w.writeframes(frames)
     return buf.getvalue()
+
+
+# ---- Translate: LibreTranslate provider ----
+def test_translate_libre_or_graceful_502(api_client):
+    """LibreTranslate via public mirror. Success (200) OR graceful 502 with JSON detail are acceptable."""
+    payload = {
+        "word": "house",
+        "context": "A small house.",
+        "source_lang": "English",
+        "target_lang": "German",
+        "provider": "libre",
+    }
+    r = api_client.post(f"{API}/translate", json=payload, timeout=60)
+    assert r.status_code in (200, 502), r.text
+    data = r.json()
+    if r.status_code == 200:
+        assert data["word"] == "house"
+        assert isinstance(data["translations"], list)
+        assert len(data["translations"]) >= 1
+        assert all(isinstance(t, str) and t.strip() for t in data["translations"])
+    else:
+        # graceful error
+        assert "detail" in data
+        assert "LibreTranslate" in data["detail"] or "nicht erreichbar" in data["detail"]
+
+
+# ---- Transcribe: oversize rejection ----
+def test_transcribe_oversize_rejected():
+    """Files > 25MB should be rejected with 413."""
+    big = b"\x00" * (26 * 1024 * 1024)
+    files = {"file": ("big.wav", big, "audio/wav")}
+    r = requests.post(f"{API}/transcribe", files=files, timeout=60)
+    assert r.status_code == 413, r.text
 
 
 def test_transcribe_missing_file():
