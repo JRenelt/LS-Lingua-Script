@@ -15,18 +15,6 @@ const queryClient = new QueryClient({
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
-// Ensure the LS favicon is present even if the built HTML head is post-processed.
-(function ensureFavicon() {
-  if (typeof document === "undefined") return;
-  if (!document.querySelector('link[rel="icon"]')) {
-    const link = document.createElement("link");
-    link.rel = "icon";
-    link.type = "image/svg+xml";
-    link.href = "/favicon.svg";
-    document.head.appendChild(link);
-  }
-})();
-
 root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>

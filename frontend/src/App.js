@@ -7,6 +7,9 @@ import LinguaScript from "@/pages/LinguaScript";
 function App() {
   return (
     <I18nProvider>
+      {/* React 19 hoists these into <head> and manages them safely */}
+      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+      <link rel="apple-touch-icon" href="/logo.png" />
       <TooltipProvider delayDuration={200}>
         <BrowserRouter>
           <Routes>
