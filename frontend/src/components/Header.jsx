@@ -3,7 +3,7 @@ import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
 import { VolumeControl } from "./VolumeControl";
-import { Moon, Sun, Settings, Play, Pause, Square, Languages, Cloud, CloudOff } from "lucide-react";
+import { Moon, Sun, Settings, Play, Pause, Square, Cloud, CloudOff } from "lucide-react";
 import { useI18n } from "../hooks/useI18n";
 
 export const Header = ({
@@ -30,9 +30,12 @@ export const Header = ({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 flex-wrap">
         <div className="flex items-center gap-2.5 mr-auto">
-          <div className="h-9 w-9 rounded-xl bg-white/10 backdrop-blur flex items-center justify-center ring-1 ring-white/20">
-            <Languages className="h-5 w-5 text-sky-200" />
-          </div>
+          <img
+            src="/favicon.svg"
+            alt="Lingua-script Logo"
+            data-testid="app-logo"
+            className="h-9 w-9 rounded-xl ring-1 ring-white/20 shadow-sm"
+          />
           <div className="leading-tight">
             <h1 className="font-display font-extrabold text-lg sm:text-xl tracking-tight">
               Lingua<span className="text-sky-300">-script</span>

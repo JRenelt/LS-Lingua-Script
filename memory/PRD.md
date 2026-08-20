@@ -62,3 +62,10 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 ## Next Tasks
 - Wire additional providers when keys provided.
 - Add per-word audio playback in popover.
+
+## Update 2026-08-20 (UI-Feinschliff)
+- Header: LS-Logo (favicon.svg) ersetzt das Languages-Icon vor dem Titel, größenangepasst (h-9 w-9, rounded-xl). Datei: `frontend/src/components/Header.jsx` (data-testid="app-logo").
+- Hellmodus: Übersetzungszellen (zweite Zeile) haben jetzt einen dunkleren Rahmen `hsl(214 20% 62%)`; Dark-Modus unverändert (border-color via `.dark .translation-cell`). Datei: `frontend/src/App.css`.
+- DB-Backup für GitHub angelegt: `backend/db_backup/` (translation_cache.json + restore_db.sh + README).
+- Vollständige Rekonstruktions-Spezifikation: `/app/README.md` (dt.) und `memory/SPEC_LINGUA_SCRIPT.md`.
+- Android-APK-Entwicklung: auf Wunsch des Nutzers vorerst AUSGESETZT.
