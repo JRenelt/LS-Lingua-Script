@@ -51,6 +51,9 @@ const STRINGS = {
     "edit.save": "Speichern",
 
     "grid.hint": "Klicke auf ein Wort, um es zu markieren; klicke auf die Zelle darunter, um zu übersetzen.",
+    "grid.readAloud": "Text vorlesen",
+    "grid.pause": "Pause",
+    "grid.resume": "Fortsetzen",
     "word.markTitle": "Klicken zum Markieren / Entmarkieren als unbekannt",
     "cell.addTranslation": "Übersetzung hinzufügen",
 
@@ -167,6 +170,9 @@ const STRINGS = {
     "edit.save": "Save",
 
     "grid.hint": "Click a word to mark it, click the cell beneath it to translate.",
+    "grid.readAloud": "Read text aloud",
+    "grid.pause": "Pause",
+    "grid.resume": "Resume",
     "word.markTitle": "Click to mark / unmark as unknown",
     "cell.addTranslation": "Add translation",
 

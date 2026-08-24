@@ -1,0 +1,40 @@
+{
+  "summary": "Frontend UI verification for Lingua-script: logo, toolbar right-alignment of title input, read-aloud button, and light-mode translation-cell border. All primary requirements pass. Sample import flow works; grid renders with source words. Title input right edge is pixel-aligned with 'Datei' button right edge.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Text vorlesen (read-aloud)", "issue": "Clicking read-aloud-button does not swap to pause/stop controls in headless Chromium. This is because useTTS state (isPlaying) is only flipped inside the SpeechSynthesisUtterance.onstart callback, which is never invoked when there is no audio backend (no voices available). In real browsers with voices it likely works, but the UI has no fallback: if speech never starts, the user's click appears to do nothing and they can't reach pause/stop. Consider setting isPlaying optimistically before speechSynthesis.speak(), and clearing it on onend/onerror, so UI reflects intent even when onstart is delayed/absent.", "affected_selectors": ["[data-testid=\"read-aloud-button\"]", "[data-testid=\"read-aloud-pause-button\"]", "[data-testid=\"read-aloud-stop-button\"]"]}
+    ],
+    "design_issues": []
+  },
+  "verifications": {
+    "app_logo": {"present": true, "src": "/logo.png"},
+    "import_flow": {"sample_card_click_loads_grid": true, "grid_present": true, "source_word_cell_0": true},
+    "toolbar_alignment": {
+      "toolbar_bbox": {"x": 320, "y": 64.5, "w": 1280, "h": 112},
+      "text_title_input_bbox": {"x": 1320, "y": 128.5, "w": 256, "h": 36, "right": 1576},
+      "file_menu_button_bbox": {"x": 1467, "y": 84.5, "w": 109, "h": 36, "right": 1576},
+      "right_edge_diff_px": 0,
+      "title_below_controls_row": true
+    },
+    "read_aloud_button": {"visible": true, "label": "Text vorlesen", "click_toggles_ui": false, "note": "See integration_issues; expected in headless due to onstart-gated state."},
+    "light_mode_translation_cell_border_color": "rgb(77, 103, 137) (== hsl(214 28% 42%)) ✓",
+    "dark_mode_active": false,
+    "console_errors": "none captured"
+  },
+  "test_report_links": ["/app/test_reports/iteration_5.json"],
+  "action_items": [
+    "Optional: In useTTS.handlePlay, setIsPlaying(true) before calling window.speechSynthesis.speak(utter) so pause/stop controls appear even when utterance.onstart is not fired (e.g., no voices installed). Reset on onend/onerror."
+  ],
+  "critical_code_review_comments": [
+    "useTTS relies solely on onstart to flip isPlaying — brittle across engines/headless. Add optimistic state + timeout guard.",
+    "Consider disabling the read-aloud button and showing a hint when window.speechSynthesis.getVoices() returns [] to avoid silent no-ops."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a", "frontend": "95%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Frontend URL is in /app/frontend/.env. Sample card click on data-testid='sample-english' loads the grid immediately. All four requested UI tweaks (logo, dark border in light mode, right-aligned title input with right edge matching Datei button, Text vorlesen button) are implemented correctly. The only caveat is the read-aloud UI toggle behavior in headless environments, documented above."
+}

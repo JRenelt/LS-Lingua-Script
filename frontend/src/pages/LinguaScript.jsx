@@ -16,7 +16,7 @@ import { useI18n } from "../hooks/useI18n";
 import { tokenize, plainText, contextForIndex } from "../lib/parser";
 import { loadState, saveState, clearState } from "../lib/storage";
 import { langNameToCode } from "../lib/samples";
-import { FileText, Mic, Sparkles, MousePointerClick } from "lucide-react";
+import { FileText, Mic, Sparkles, MousePointerClick, Play, Pause, Square } from "lucide-react";
 
 const DEFAULT_SETTINGS = {
   sourceLang: "English",
@@ -408,10 +408,44 @@ export default function LinguaScript() {
         <EmptyState onImport={() => setImportOpen(true)} onAudio={() => setAudioOpen(true)} />
       ) : (
         <>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-2 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <MousePointerClick className="h-3.5 w-3.5" />
               {t("grid.hint")}
+            </div>
+            <div className="flex items-center gap-2">
+              {!speaking ? (
+                <Button
+                  data-testid="read-aloud-button"
+                  size="sm"
+                  onClick={handlePlay}
+                  className="rounded-full gap-2 bg-accent hover:bg-accent/90 text-accent-foreground"
+                >
+                  <Play className="h-4 w-4" /> {t("grid.readAloud")}
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    data-testid="read-aloud-pause-button"
+                    size="sm"
+                    variant="outline"
+                    onClick={pauseResume}
+                    className="rounded-full gap-2"
+                  >
+                    {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                    {paused ? t("grid.resume") : t("grid.pause")}
+                  </Button>
+                  <Button
+                    data-testid="read-aloud-stop-button"
+                    size="sm"
+                    variant="outline"
+                    onClick={stop}
+                    className="rounded-full gap-2"
+                  >
+                    <Square className="h-3.5 w-3.5" /> {t("audio.stop")}
+                  </Button>
+                </>
+              )}
             </div>
           </div>
           <InterlinearGrid

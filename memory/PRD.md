@@ -69,3 +69,10 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 - DB-Backup für GitHub angelegt: `backend/db_backup/` (translation_cache.json + restore_db.sh + README).
 - Vollständige Rekonstruktions-Spezifikation: `/app/README.md` (dt.) und `memory/SPEC_LINGUA_SCRIPT.md`.
 - Android-APK-Entwicklung: auf Wunsch des Nutzers vorerst AUSGESETZT.
+
+## Update 2026-08-20 (UI-Tweaks Runde 2) — getestet iteration_5
+- Header-Logo auf das entworfene LS-Logo `/logo.png` umgestellt (statt favicon.svg). Datei: Header.jsx.
+- Übersetzungszellen-Rahmen im Hellmodus kräftiger: hsl(214 28% 42%), obere Linie 1.5px. Datei: App.css. Dark-Modus unverändert.
+- Toolbar umstrukturiert: Titel-Eingabefeld (text-title-input) jetzt rechts, unter der Steuerungszeile; rechte Kante exakt bündig mit "Datei"-Button (0px Differenz, verifiziert). Datei: Toolbar.jsx.
+- Neuer klar sichtbarer "Text vorlesen"-Button (read-aloud-button + pause/stop) in der Übersetzungsansicht über dem Raster. Dateien: LinguaScript.jsx, i18n.js (grid.readAloud/pause/resume).
+- Titel erscheint bewusst nur in der Übersetzungsansicht (wenn Text geladen), nicht auf dem Home-/Leerbildschirm.
