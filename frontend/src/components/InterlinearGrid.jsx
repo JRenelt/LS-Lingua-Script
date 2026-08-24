@@ -16,11 +16,13 @@ export const InterlinearGrid = ({
   onSetTranslation,
   onError,
   spokenWordId,
+  spokenSentenceIds,
 }) => {
   const { t } = useI18n();
   const q = (search || "").trim().toLowerCase();
   const sizeClass = SIZE_CLASS[settings.fontSize] || "text-base";
   const spokenRef = React.useRef(null);
+  const sentenceSet = React.useMemo(() => new Set(spokenSentenceIds || []), [spokenSentenceIds]);
 
   React.useEffect(() => {
     if (spokenWordId && spokenRef.current) {
@@ -53,6 +55,7 @@ export const InterlinearGrid = ({
           const matches = q && token.clean.includes(q);
           const dim = showMarkedOnly && !isMarked;
           const isSpoken = spokenWordId === token.id;
+          const inSentence = sentenceSet.has(token.id);
 
           return (
             <div
@@ -64,7 +67,7 @@ export const InterlinearGrid = ({
                 ref={isSpoken ? spokenRef : null}
                 data-testid={`source-word-cell-${i}`}
                 onClick={() => onToggleMark(token.id, token.raw)}
-                className={`source-word ${sizeClass} ${isMarked ? "marked" : ""} ${isSpoken ? "speaking-word" : ""}`}
+                className={`source-word ${sizeClass} ${isMarked ? "marked" : ""} ${inSentence && !isSpoken ? "speaking-sentence" : ""} ${isSpoken ? "speaking-word" : ""}`}
                 style={matches ? { outline: "2px solid #facc15", outlineOffset: "1px" } : undefined}
                 title={t("word.markTitle")}
               >

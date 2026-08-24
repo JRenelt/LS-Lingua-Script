@@ -21,7 +21,7 @@ import {
 import { useTheme } from "../hooks/useTheme";
 import { useTTS } from "../hooks/useTTS";
 import { useI18n } from "../hooks/useI18n";
-import { tokenize, plainText, contextForIndex } from "../lib/parser";
+import { tokenize, contextForIndex, splitSentences } from "../lib/parser";
 import { loadState, saveState, clearState } from "../lib/storage";
 import { langNameToCode } from "../lib/samples";
 import { FileText, Mic, Sparkles, MousePointerClick } from "lucide-react";
@@ -151,7 +151,7 @@ const deriveTitle = (text) => {
 
 export default function LinguaScript() {
   const { theme, toggle } = useTheme();
-  const { voices, speaking, paused, speak, speakWord, stop, pauseResume } = useTTS();
+  const { voices, speaking, paused, speak, speakChunks, speakWord, stop, pauseResume } = useTTS();
   const { t } = useI18n();
 
   const [rawText, setRawText] = useState("");
@@ -171,6 +171,8 @@ export default function LinguaScript() {
   const [dirty, setDirty] = useState(false);
   const [newSheetOpen, setNewSheetOpen] = useState(false);
   const [spokenWordId, setSpokenWordId] = useState(null);
+  const [spokenSentenceIds, setSpokenSentenceIds] = useState([]);
+  const pickerHintShownRef = useRef(false);
   const loadedRef = useRef(false);
 
   // Load persisted state once
@@ -196,7 +198,10 @@ export default function LinguaScript() {
 
   // Clear spoken-word highlight when playback stops
   useEffect(() => {
-    if (!speaking) setSpokenWordId(null);
+    if (!speaking) {
+      setSpokenWordId(null);
+      setSpokenSentenceIds([]);
+    }
   }, [speaking]);
 
   // Warn before closing/reloading the tab with unsaved changes
@@ -296,26 +301,50 @@ export default function LinguaScript() {
   };
 
   const handlePlay = () => {
-    const text = plainText(tokens);
-    if (!text.trim()) return;
-    let offset = 0;
-    const ranges = [];
+    if (!tokens.length) return;
+    // Sentence membership: word id -> array of word ids in the same sentence
+    const wordToSentence = {};
+    splitSentences(tokens).forEach((sent) => {
+      const ids = sent.filter((tk) => tk.isWord).map((tk) => tk.id);
+      ids.forEach((id) => {
+        wordToSentence[id] = ids;
+      });
+    });
+    // Word units: each word plus its trailing punctuation/space (for natural pauses)
+    const units = [];
+    let pending = "";
     tokens.forEach((tk) => {
-      if (tk.isWord) ranges.push({ id: tk.id, start: offset, end: offset + tk.raw.length });
-      offset += tk.raw.length;
+      if (tk.isWord) {
+        units.push({ wordId: tk.id, text: pending + tk.raw });
+        pending = "";
+      } else if (units.length) {
+        units[units.length - 1].text += tk.raw;
+      } else {
+        pending += tk.raw;
+      }
     });
+    if (!units.length) return;
     setSpokenWordId(null);
-    speak(text, {
-      rate: settings.ttsRate,
-      pitch: settings.ttsPitch,
-      volume: settings.ttsVolume,
-      voiceURI: settings.voiceURI,
-      langCode: langNameToCode(settings.sourceLang),
-      onBoundary: (charIndex) => {
-        const r = ranges.find((x) => charIndex >= x.start && charIndex < x.end);
-        if (r) setSpokenWordId(r.id);
-      },
-    });
+    setSpokenSentenceIds([]);
+    speakChunks(
+      units.map((u) => ({ text: u.text })),
+      {
+        rate: settings.ttsRate,
+        pitch: settings.ttsPitch,
+        volume: settings.ttsVolume,
+        voiceURI: settings.voiceURI,
+        langCode: langNameToCode(settings.sourceLang),
+        onChunkStart: (idx) => {
+          const u = units[idx];
+          setSpokenWordId(u.wordId);
+          setSpokenSentenceIds(wordToSentence[u.wordId] || []);
+        },
+        onDone: () => {
+          setSpokenWordId(null);
+          setSpokenSentenceIds([]);
+        },
+      }
+    );
   };
 
   const handleClear = () => {
@@ -340,6 +369,16 @@ export default function LinguaScript() {
     handleClear();
   };
 
+  const nativePickerAvailable = () =>
+    typeof window !== "undefined" && !!window.showSaveFilePicker && window.self === window.top;
+
+  const maybePickerHint = () => {
+    if (!nativePickerAvailable() && !pickerHintShownRef.current) {
+      pickerHintShownRef.current = true;
+      toast.info(t("toast.savedNoPicker"), { duration: 8000 });
+    }
+  };
+
   const handleSaveWorkspace = async () => {
     const data = {
       app: "lingua-script",
@@ -358,6 +397,7 @@ export default function LinguaScript() {
     if (ok) {
       setDirty(false);
       toast.success(t("toast.workspaceSaved"));
+      maybePickerHint();
     }
     return ok;
   };
@@ -398,6 +438,7 @@ export default function LinguaScript() {
       { description: "Anki CSV", accept: { "text/csv": [".csv"] } },
     ]);
     if (ok) toast.success(t("toast.ankiExported"));
+    maybePickerHint();
   };
 
   const handleImportAnki = (file, filename) => {
@@ -527,6 +568,7 @@ export default function LinguaScript() {
             onSetTranslation={setTranslation}
             onError={reportError}
             spokenWordId={spokenWordId}
+            spokenSentenceIds={spokenSentenceIds}
           />
         </>
       )}

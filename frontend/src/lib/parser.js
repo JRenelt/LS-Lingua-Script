@@ -66,3 +66,19 @@ export function contextForIndex(tokens, index) {
 export function plainText(tokens) {
   return tokens.map((t) => t.raw).join("");
 }
+
+// Split tokens into sentences (arrays of tokens), breaking after . ! ?
+export function splitSentences(tokens) {
+  const sentences = [];
+  let cur = [];
+  const isBoundary = (t) => t && !t.isWord && /[.!?]/.test(t.raw);
+  tokens.forEach((tk) => {
+    cur.push(tk);
+    if (isBoundary(tk)) {
+      sentences.push(cur);
+      cur = [];
+    }
+  });
+  if (cur.length) sentences.push(cur);
+  return sentences;
+}

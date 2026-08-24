@@ -104,3 +104,9 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 - Wort-Highlight beim Vorlesen: useTTS.speak(onBoundary) -> spokenWordId; InterlinearGrid Klasse .speaking-word + scrollIntoView; CSS in App.css (light/dark/a11y). Nicht headless-testbar (keine TTS-Stimmen), im echten Browser funktional.
 - Verzeichnis-Auswahl beim Speichern via window.showSaveFilePicker in handleSaveWorkspace + handleExportAnki (Helper saveBlob mit Zeit-Heuristik: sofortiger AbortError <250ms -> Fallback downloadBlob; echter Abbruch >250ms -> false). Verifiziert 5/5 (iteration_10).
 - new-sheet-save wartet jetzt auf erfolgreichen Save, bevor geleert wird.
+
+## Update 2026-08-24 (Vorlesen: Wort+Satz-Highlight, Save-As-Hinweis)
+- Ursache fehlendes Wort-Highlight: onboundary löst bei vielen (Netzwerk-)Stimmen nicht aus. Umgestellt auf Wort-für-Wort-Chunks via speakChunks() + onstart (zuverlässig). Datei: useTTS.js (speakChunks + keepAlive gegen Chrome 15s-Stopp), LinguaScript.handlePlay (Wort-Units + Satz-Sets).
+- Satz-Highlight: spokenSentenceIds -> InterlinearGrid .speaking-sentence (dezent), zusätzlich .speaking-word (stark). CSS in App.css (light/dark).
+- Save-As: showSaveFilePicker ist im Vorschau-iframe blockiert; funktioniert nur in eigenem Chrome/Edge-Tab. Hinweis-Toast toast.savedNoPicker (einmal pro Session) wenn Picker nicht verfügbar (nicht top-window oder API fehlt). Fallback = Download.
+- Nicht headless-testbar: TTS-Highlight (keine Stimmen in Testumgebung).
