@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend regression testing for Lingua-script PWA (beforeunload guard, TTS boundary highlight, save via showSaveFilePicker with download fallback). All requested regressions pass when the File System Access API is unavailable (fallback path). Import, save-workspace download fallback, logo new-sheet dialog (cancel/discard), and TTS play with no crash all verified. Only concern: in headless Chromium, showSaveFilePicker IS present (function) but throws AbortError immediately without a user gesture; current code treats AbortError as user cancel and does NOT fall back, so a direct save-workspace click in headless produces no download, no toast, and dirty stays true. Fallback works correctly once the API is stubbed as undefined.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Datei > Arbeitsbereich speichern (save-workspace-item) & Anki exportieren (export-anki-item)",
+        "issue": "saveBlob() in /app/frontend/src/pages/LinguaScript.jsx returns false on ANY AbortError, assuming the user explicitly cancelled. In headless/automation contexts (and any browser context without a genuine user activation), window.showSaveFilePicker exists but throws AbortError immediately with message 'The user aborted a request.' The current catch treats this as an intentional cancel: no fallback download is triggered, setDirty(false) is not called, and no success toast appears. In real user flows this works, but the review's premise ('in headless, showSaveFilePicker is unavailable, so should FALL BACK') is incorrect for Chromium-based headless where the API is present. Suggested fix: only treat AbortError as a real cancel when the picker was actually shown (e.g., detect via a timer / requires-user-gesture heuristic), OR always fall back to downloadBlob on any error including AbortError when there was no prior user gesture (e.g., navigator.userActivation.isActive === false).",
+        "affected_selectors": ["[data-testid=\"save-workspace-item\"]", "[data-testid=\"export-anki-item\"]"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Reconsider AbortError handling in saveBlob() at /app/frontend/src/pages/LinguaScript.jsx L65-L80. Consider falling back to downloadBlob when navigator.userActivation?.isActive is false, or when AbortError fires quickly after invocation without user gesture. This will make automated E2E tests pass without needing to stub out showSaveFilePicker, and also protect the flow in edge browsers where the API exists but auto-aborts."
+  ],
+  "critical_code_review_comments": [
+    "saveBlob's silent catch means user-visible failures (permission denied, quota errors, etc.) are correctly falling through to download, but AbortError explicitly returns false which prevents any user feedback if a real cancel happens. Currently this is silent - consider a toast.info('Save cancelled') for real cancels.",
+    "downloadBlob does not append anchor to document.body before click. Works in modern Chromium but may fail in some environments; safer to append + remove."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped)", "frontend": "100% for regressions with stubbed picker; save-flow fails in unstubbed headless (see integration issue)"},
+  "seed_data_creation": "None. Used built-in sample-english fixture.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "To exercise the save-workspace fallback in Playwright, add: await page.add_init_script(\"Object.defineProperty(window,'showSaveFilePicker',{value:undefined,configurable:true});\") before navigation. Otherwise Chromium provides the API and it aborts without user gesture, and the current code treats that as cancel. All other regressions (import, logo new-sheet cancel/discard, TTS play button no-crash, beforeunload guard) work as-is. See iteration_9 script trace for details.",
+  "rca of the issue": "Root cause: window.showSaveFilePicker is available in headless Chromium; calling it without a real user gesture throws DOMException 'AbortError'. saveBlob() at LinguaScript.jsx:73-74 treats any AbortError as a deliberate user cancel and returns false, skipping the downloadBlob() fallback. Reproduction: (1) Open app in headless Chromium; (2) import-text-button -> sample-english; (3) file-menu-button -> save-workspace-item; observe no download event, no toast, dirty flag stays true (verified via app-logo which then opens new-sheet-dialog even though header shows 'Gespeichert' - that indicator is the localStorage autosave status, not the file-saved status). Mitigation: fall back to downloadBlob unconditionally, or gate the cancel-return on user activation."
+}

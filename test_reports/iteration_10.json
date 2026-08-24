@@ -1,0 +1,22 @@
+{
+  "summary": "Retest of save flow after timing-heuristic fix in saveBlob(). All 5 requested scenarios PASS in headless Chromium against real (unmodified) showSaveFilePicker API. Import + grid render, save-workspace produces a real .json download via fallback + success toast, dirty flag is reset (logo click goes to empty state without new-sheet-dialog), export-anki with no marked words shows info toast and does not download, and no console/runtime errors were observed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Timing threshold of 250ms in saveBlob() is a heuristic; on very slow machines a genuine user cancel could conceivably take <250ms (double-click Escape immediately) and would then fall back to a download instead of respecting cancel. Acceptable trade-off but worth documenting."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped)", "frontend": "100% (5/5 retest scenarios)"},
+  "test_credentials": "None",
+  "seed_data_creation": "Used built-in sample-english fixture",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "saveBlob timing heuristic (elapsed>250ms => treat AbortError as real cancel, else fall back to downloadBlob) works correctly under Playwright headless. Verified download filename pattern linguascript_<title>_<stamp>.json. Success toast reads 'Arbeitsstand als Datei gespeichert'. Empty-anki toast reads 'Keine markierten Vokabeln zum Exportieren'. No stubbing of showSaveFilePicker was needed.",
+  "rca of the issue": "Previous iteration issue: saveBlob returned false on any AbortError, so headless-auto-abort of showSaveFilePicker silently skipped the fallback download. Fix records t0 before invoking the picker and only treats AbortError as a genuine cancel when elapsed > 250ms; the immediate auto-abort in headless (< 250ms) now falls through to downloadBlob(). Verified end-to-end: download received, dirty reset (logo click bypasses new-sheet-dialog), success toast shown."
+}

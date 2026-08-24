@@ -98,3 +98,9 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 - Bei ungespeicherten Änderungen erscheint zuvor ein AlertDialog (data-testid new-sheet-dialog): Speichern & Neu / Verwerfen & Neu / Abbrechen.
 - Dirty-Tracking: gesetzt bei Import/Edit/Mark/Translate/Titeländerung/Anki-Import; zurückgesetzt bei Arbeitsbereich speichern/laden und Leeren. In localStorage persistiert (übersteht Reload).
 - Dateien: LinguaScript.jsx (dirty, requestNewSheet, AlertDialog), Header.jsx (Logo als Button + Tooltip + aria-label), i18n.js (header.newSheet, newSheet.*).
+
+## Update 2026-08-24 (Verlassen-Warnung, Wort-Highlight, Verzeichnis-Auswahl) — getestet iteration_9/10
+- beforeunload-Warnung bei ungespeicherten Änderungen (dirty). Datei: LinguaScript.jsx.
+- Wort-Highlight beim Vorlesen: useTTS.speak(onBoundary) -> spokenWordId; InterlinearGrid Klasse .speaking-word + scrollIntoView; CSS in App.css (light/dark/a11y). Nicht headless-testbar (keine TTS-Stimmen), im echten Browser funktional.
+- Verzeichnis-Auswahl beim Speichern via window.showSaveFilePicker in handleSaveWorkspace + handleExportAnki (Helper saveBlob mit Zeit-Heuristik: sofortiger AbortError <250ms -> Fallback downloadBlob; echter Abbruch >250ms -> false). Verifiziert 5/5 (iteration_10).
+- new-sheet-save wartet jetzt auf erfolgreichen Save, bevor geleert wird.

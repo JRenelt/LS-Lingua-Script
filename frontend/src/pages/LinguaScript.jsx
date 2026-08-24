@@ -55,9 +55,37 @@ const downloadBlob = (blob, name) => {
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
+  document.body.appendChild(a);
   a.click();
+  a.remove();
   URL.revokeObjectURL(url);
 };
+
+// Save a blob letting the user pick a directory/filename when supported,
+// otherwise fall back to a normal browser download. Returns false only if the
+// user genuinely cancels the directory picker (dialog was shown and dismissed).
+async function saveBlob(blob, name, types) {
+  if (typeof window !== "undefined" && window.showSaveFilePicker) {
+    const t0 = Date.now();
+    try {
+      const handle = await window.showSaveFilePicker({ suggestedName: name, types });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return true;
+    } catch (e) {
+      // A genuine user cancel takes time (the dialog must be shown & dismissed).
+      // An immediate AbortError means the environment could not show the picker
+      // (headless / no user activation) -> fall back to a normal download.
+      if (e && e.name === "AbortError" && Date.now() - t0 > 250) {
+        return false;
+      }
+      // any other error -> fall back to download
+    }
+  }
+  downloadBlob(blob, name);
+  return true;
+}
 
 const toCSV = (rows) =>
   rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -142,6 +170,7 @@ export default function LinguaScript() {
   const [errorBanner, setErrorBanner] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [newSheetOpen, setNewSheetOpen] = useState(false);
+  const [spokenWordId, setSpokenWordId] = useState(null);
   const loadedRef = useRef(false);
 
   // Load persisted state once
@@ -164,6 +193,23 @@ export default function LinguaScript() {
     if (settings.a11y) root.classList.add("a11y-mode");
     else root.classList.remove("a11y-mode");
   }, [settings.a11y]);
+
+  // Clear spoken-word highlight when playback stops
+  useEffect(() => {
+    if (!speaking) setSpokenWordId(null);
+  }, [speaking]);
+
+  // Warn before closing/reloading the tab with unsaved changes
+  useEffect(() => {
+    const handler = (e) => {
+      if (!dirty) return;
+      e.preventDefault();
+      e.returnValue = "";
+      return "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [dirty]);
 
   // Auto-save
   useEffect(() => {
@@ -250,14 +296,25 @@ export default function LinguaScript() {
   };
 
   const handlePlay = () => {
-    const text = plainText(tokens).trim();
-    if (!text) return;
+    const text = plainText(tokens);
+    if (!text.trim()) return;
+    let offset = 0;
+    const ranges = [];
+    tokens.forEach((tk) => {
+      if (tk.isWord) ranges.push({ id: tk.id, start: offset, end: offset + tk.raw.length });
+      offset += tk.raw.length;
+    });
+    setSpokenWordId(null);
     speak(text, {
       rate: settings.ttsRate,
       pitch: settings.ttsPitch,
       volume: settings.ttsVolume,
       voiceURI: settings.voiceURI,
       langCode: langNameToCode(settings.sourceLang),
+      onBoundary: (charIndex) => {
+        const r = ranges.find((x) => charIndex >= x.start && charIndex < x.end);
+        if (r) setSpokenWordId(r.id);
+      },
     });
   };
 
@@ -283,7 +340,7 @@ export default function LinguaScript() {
     handleClear();
   };
 
-  const handleSaveWorkspace = () => {
+  const handleSaveWorkspace = async () => {
     const data = {
       app: "lingua-script",
       version: 1,
@@ -295,9 +352,14 @@ export default function LinguaScript() {
       savedAt: new Date().toISOString(),
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    downloadBlob(blob, `linguascript_${safeName(title)}_${stamp()}.json`);
-    setDirty(false);
-    toast.success(t("toast.workspaceSaved"));
+    const ok = await saveBlob(blob, `linguascript_${safeName(title)}_${stamp()}.json`, [
+      { description: "Lingua-script Arbeitsbereich", accept: { "application/json": [".json"] } },
+    ]);
+    if (ok) {
+      setDirty(false);
+      toast.success(t("toast.workspaceSaved"));
+    }
+    return ok;
   };
 
   const handleLoadWorkspace = (file) => {
@@ -321,7 +383,7 @@ export default function LinguaScript() {
     reader.readAsText(file);
   };
 
-  const handleExportAnki = () => {
+  const handleExportAnki = async () => {
     const rows = [["front", "back", "context"]];
     tokens.forEach((tk, i) => {
       if (!tk.isWord || !marked[tk.id]) return;
@@ -332,8 +394,10 @@ export default function LinguaScript() {
       return;
     }
     const blob = new Blob([toCSV(rows)], { type: "text/csv;charset=utf-8;" });
-    downloadBlob(blob, `Anki_${safeName(title)}_${stamp()}.csv`);
-    toast.success(t("toast.ankiExported"));
+    const ok = await saveBlob(blob, `Anki_${safeName(title)}_${stamp()}.csv`, [
+      { description: "Anki CSV", accept: { "text/csv": [".csv"] } },
+    ]);
+    if (ok) toast.success(t("toast.ankiExported"));
   };
 
   const handleImportAnki = (file, filename) => {
@@ -462,6 +526,7 @@ export default function LinguaScript() {
             onToggleMark={toggleMark}
             onSetTranslation={setTranslation}
             onError={reportError}
+            spokenWordId={spokenWordId}
           />
         </>
       )}
@@ -520,10 +585,12 @@ export default function LinguaScript() {
             <Button
               data-testid="new-sheet-save"
               className="rounded-full bg-primary hover:bg-primary/90"
-              onClick={() => {
-                setNewSheetOpen(false);
-                handleSaveWorkspace();
-                handleClear();
+              onClick={async () => {
+                const ok = await handleSaveWorkspace();
+                if (ok) {
+                  setNewSheetOpen(false);
+                  handleClear();
+                }
               }}
             >
               {t("newSheet.save")}

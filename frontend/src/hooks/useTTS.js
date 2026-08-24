@@ -22,7 +22,7 @@ export function useTTS() {
     setPaused(false);
   }, []);
 
-  const speak = useCallback((text, { rate = 0.9, pitch = 0.85, voiceURI, langCode, volume = 1 } = {}) => {
+  const speak = useCallback((text, { rate = 0.9, pitch = 0.85, voiceURI, langCode, volume = 1, onBoundary } = {}) => {
     if (!window.speechSynthesis || !text) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -38,6 +38,12 @@ export function useTTS() {
       u.lang = v.lang;
     } else if (langCode) {
       u.lang = langCode;
+    }
+    if (onBoundary) {
+      u.onboundary = (e) => {
+        if (e.name === "sentence") return;
+        onBoundary(e.charIndex ?? 0, e.charLength ?? 0);
+      };
     }
     u.onend = () => {
       setSpeaking(false);

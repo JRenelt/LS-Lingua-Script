@@ -83,6 +83,26 @@
     border-color: hsl(var(--border));
 }
 
+.source-word.speaking-word {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dark .source-word.speaking-word {
+    background: #38bdf8;
+    color: #08213a;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
+}
+
+.a11y-mode .source-word.speaking-word {
+    background: #1d4ed8;
+    color: #ffffff;
+    outline: 3px solid #facc15;
+    outline-offset: 1px;
+}
+
 .translation-cell:hover {
     background-color: hsl(var(--secondary));
     border-color: hsl(var(--accent));
