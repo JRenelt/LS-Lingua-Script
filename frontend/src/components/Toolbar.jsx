@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Toggle } from "../components/ui/toggle";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,7 +21,6 @@ import {
   FolderUp,
   FileDown,
   FileUp,
-  ChevronDown,
 } from "lucide-react";
 import { useI18n } from "../hooks/useI18n";
 
@@ -40,8 +40,6 @@ export const Toolbar = ({
   hasText,
   sourceLang,
   targetLang,
-  title,
-  onTitleChange,
 }) => {
   const { t } = useI18n();
   const wsRef = useRef(null);
@@ -50,107 +48,127 @@ export const Toolbar = ({
   return (
     <div
       data-testid="toolbar"
-      className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-start justify-between gap-3"
+      className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center gap-2"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          data-testid="import-text-button"
-          onClick={onOpenImport}
-          className="rounded-full bg-primary hover:bg-primary/90 gap-2 font-medium"
-        >
-          <FileText className="h-4 w-4" /> {t("toolbar.importText")}
-        </Button>
-        <Button
-          data-testid="import-audio-button"
-          variant="outline"
-          onClick={onOpenAudio}
-          className="rounded-full gap-2 font-medium border-accent/40 hover:border-accent"
-        >
-          <Mic className="h-4 w-4" /> {t("toolbar.audioToText")}
-        </Button>
-        <Button
-          data-testid="edit-open-button"
-          variant="outline"
-          onClick={onOpenEdit}
-          disabled={!hasText}
-          className="rounded-full gap-2 font-medium"
-        >
-          <Pencil className="h-4 w-4" /> {t("toolbar.edit")}
-        </Button>
-      </div>
-
-      <div className="flex flex-col items-end gap-2 ml-auto">
-        <div className="flex items-center gap-2 flex-wrap justify-end">
-          <span className="text-xs font-mono text-muted-foreground hidden lg:inline">
-            {sourceLang} → {targetLang}
-          </span>
-          <div className="relative">
-            <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              data-testid="search-input"
-              value={search}
-              onChange={(e) => onSearch(e.target.value)}
-              placeholder={t("toolbar.findWord")}
-              className="pl-8 h-9 w-36 sm:w-44 rounded-full"
-              disabled={!hasText}
-            />
-          </div>
-          <Toggle
-            data-testid="filter-marked-toggle"
-            pressed={showMarkedOnly}
-            onPressedChange={onToggleMarked}
-            disabled={!hasText}
-            className="rounded-full data-[state=on]:bg-[#FFC8C8] data-[state=on]:text-[#7A1C1C] gap-1.5 h-9"
-          >
-            <Bookmark className="h-4 w-4" /> {t("toolbar.marked")}
-          </Toggle>
-
+      <Tooltip>
+        <TooltipTrigger asChild>
           <Button
-            data-testid="clear-button"
-            variant="ghost"
+            data-testid="import-text-button"
             size="icon"
-            onClick={onClear}
-            disabled={!hasText}
-            className="rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
-            title={t("toolbar.clearTitle")}
+            onClick={onOpenImport}
+            className="rounded-full bg-primary hover:bg-primary/90 h-9 w-9"
           >
-            <Trash2 className="h-4 w-4" />
+            <FileText className="h-4 w-4" />
           </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t("toolbar.importText")}</TooltipContent>
+      </Tooltip>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button data-testid="file-menu-button" variant="outline" className="rounded-full gap-1 h-9">
-                <FolderDown className="h-4 w-4" /> {t("toolbar.file")}
-                <ChevronDown className="h-3.5 w-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem data-testid="save-workspace-item" disabled={!hasText} onClick={onSaveWorkspace}>
-                <FolderDown className="h-4 w-4 mr-2" /> {t("toolbar.saveWorkspace")}
-              </DropdownMenuItem>
-              <DropdownMenuItem data-testid="load-workspace-item" onClick={() => wsRef.current?.click()}>
-                <FolderUp className="h-4 w-4 mr-2" /> {t("toolbar.loadWorkspace")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem data-testid="export-anki-item" disabled={!hasText} onClick={onExportAnki}>
-                <FileDown className="h-4 w-4 mr-2" /> {t("toolbar.exportAnki")}
-              </DropdownMenuItem>
-              <DropdownMenuItem data-testid="import-anki-item" onClick={() => ankiRef.current?.click()}>
-                <FileUp className="h-4 w-4 mr-2" /> {t("toolbar.importAnki")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            data-testid="import-audio-button"
+            size="icon"
+            variant="outline"
+            onClick={onOpenAudio}
+            className="rounded-full h-9 w-9 border-accent/40 hover:border-accent"
+          >
+            <Mic className="h-4 w-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t("toolbar.audioToText")}</TooltipContent>
+      </Tooltip>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            data-testid="edit-open-button"
+            size="icon"
+            variant="outline"
+            onClick={onOpenEdit}
+            disabled={!hasText}
+            className="rounded-full h-9 w-9"
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t("toolbar.edit")}</TooltipContent>
+      </Tooltip>
+
+      <div className="flex items-center gap-2 ml-auto flex-wrap">
+        <span className="text-xs font-mono text-muted-foreground hidden lg:inline">
+          {sourceLang} → {targetLang}
+        </span>
+        <div className="relative">
+          <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            data-testid="search-input"
+            value={search}
+            onChange={(e) => onSearch(e.target.value)}
+            placeholder={t("toolbar.findWord")}
+            className="pl-8 h-9 w-36 sm:w-44 rounded-full"
+            disabled={!hasText}
+          />
         </div>
 
-        {hasText && (
-          <Input
-            data-testid="text-title-input"
-            value={title}
-            onChange={(e) => onTitleChange(e.target.value)}
-            placeholder={t("toolbar.titlePlaceholder")}
-            className="h-9 w-52 sm:w-64 rounded-full font-display font-medium self-end"
-          />
-        )}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Toggle
+              data-testid="filter-marked-toggle"
+              pressed={showMarkedOnly}
+              onPressedChange={onToggleMarked}
+              disabled={!hasText}
+              className="rounded-full data-[state=on]:bg-[#FFC8C8] data-[state=on]:text-[#7A1C1C] h-9 w-9 p-0"
+            >
+              <Bookmark className="h-4 w-4" />
+            </Toggle>
+          </TooltipTrigger>
+          <TooltipContent>{t("toolbar.marked")}</TooltipContent>
+        </Tooltip>
+
+        <DropdownMenu>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <Button data-testid="file-menu-button" variant="outline" size="icon" className="rounded-full h-9 w-9">
+                  <FolderDown className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent>{t("toolbar.file")}</TooltipContent>
+          </Tooltip>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuItem data-testid="save-workspace-item" disabled={!hasText} onClick={onSaveWorkspace}>
+              <FolderDown className="h-4 w-4 mr-2" /> {t("toolbar.saveWorkspace")}
+            </DropdownMenuItem>
+            <DropdownMenuItem data-testid="load-workspace-item" onClick={() => wsRef.current?.click()}>
+              <FolderUp className="h-4 w-4 mr-2" /> {t("toolbar.loadWorkspace")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem data-testid="export-anki-item" disabled={!hasText} onClick={onExportAnki}>
+              <FileDown className="h-4 w-4 mr-2" /> {t("toolbar.exportAnki")}
+            </DropdownMenuItem>
+            <DropdownMenuItem data-testid="import-anki-item" onClick={() => ankiRef.current?.click()}>
+              <FileUp className="h-4 w-4 mr-2" /> {t("toolbar.importAnki")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              data-testid="clear-button"
+              variant="ghost"
+              size="icon"
+              onClick={onClear}
+              disabled={!hasText}
+              className="rounded-full h-9 w-9 text-destructive hover:text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t("toolbar.clearTitle")}</TooltipContent>
+        </Tooltip>
 
         <input
           ref={wsRef}

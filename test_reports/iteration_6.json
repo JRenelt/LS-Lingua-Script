@@ -1,0 +1,41 @@
+{
+  "summary": "Frontend-only verification of toolbar icon-only + tooltip refactor, title relocation, and read-aloud removal. All requested changes verified via Playwright on the preview URL.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Toolbar (empty state)", "issues": ["Tooltips did not appear on hover for edit-open-button, filter-marked-toggle, and clear-button. These buttons appear to be disabled on the empty/home screen, and Radix Tooltip does not fire on disabled triggers (pointer-events:none). Not a functional bug, but users cannot see labels for disabled icons. Consider wrapping disabled buttons in a span/tabindex to enable tooltip, or keeping them enabled with an inline hint."]}
+    ]
+  },
+  "verification_details": {
+    "toolbar_icon_only": "All six toolbar buttons (import-text, import-audio, edit-open, filter-marked-toggle, file-menu, clear) render with empty inner_text (icon-only).",
+    "search_input_placeholder": "'Wort suchen…' present and unchanged.",
+    "tooltips_verified": {
+      "import-text-button": "'Text importieren' shown on hover",
+      "file-menu-button": "'Datei' shown on hover",
+      "import-audio-button": "'Audio → Text' shown on hover",
+      "edit-open-button": "no tooltip (button disabled on empty state)",
+      "filter-marked-toggle": "no tooltip (button disabled on empty state)",
+      "clear-button": "no tooltip (button disabled on empty state)"
+    },
+    "read_aloud_button": "Not present in DOM on either home or translation view (data-testid='read-aloud-button' absent).",
+    "import_flow": "Clicking import-text-button then sample-english loads interlinear-grid successfully.",
+    "title_position": "text-title-input bbox={x:84,y:132.5,w:288,h:36}; hint bbox={x:84,y:176.5,w:1232,h:16}. Title top (132.5) < hint top (176.5) and both x=84 (left-aligned).",
+    "console_errors": "0 errors/warnings during entire flow."
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: enable tooltips for disabled toolbar buttons (wrap in span or use pointer-events:auto on trigger) so users can discover labels when actions are unavailable."
+  ],
+  "critical_code_review_comments": [
+    "Radix Tooltip on disabled buttons: standard gotcha — disabled Button has pointer-events:none, so TooltipTrigger receives no pointer events. If tooltips on disabled buttons are desired, wrap the Button in a span with tabIndex=0 or use asChild pattern accordingly."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% (all requested behaviors verified)"},
+  "seed_data_creation": "None (used built-in sample-english).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Preview URL works. Sample import via data-testid='sample-english' loads grid immediately. TooltipProvider delay ~200ms; hover 800-1200ms to observe. Disabled toolbar buttons on empty state do not emit tooltips.",
+  "rca of the issue": "N/A — no bugs found; task-scoped verification only."
+}

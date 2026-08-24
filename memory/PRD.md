@@ -76,3 +76,9 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 - Toolbar umstrukturiert: Titel-Eingabefeld (text-title-input) jetzt rechts, unter der Steuerungszeile; rechte Kante exakt bündig mit "Datei"-Button (0px Differenz, verifiziert). Datei: Toolbar.jsx.
 - Neuer klar sichtbarer "Text vorlesen"-Button (read-aloud-button + pause/stop) in der Übersetzungsansicht über dem Raster. Dateien: LinguaScript.jsx, i18n.js (grid.readAloud/pause/resume).
 - Titel erscheint bewusst nur in der Übersetzungsansicht (wenn Text geladen), nicht auf dem Home-/Leerbildschirm.
+
+## Update 2026-08-20 (UI-Tweaks Runde 3) — getestet iteration_6
+- "Text vorlesen"-Button wieder entfernt (LinguaScript.jsx). Play/Vorlesen bleibt über Header verfügbar.
+- Titel-Eingabefeld in die Übersetzungsansicht verschoben: linksbündig, direkt ÜBER dem Hinweissatz (verifiziert: title top 132.5 < hint top 176.5, beide x=84). Datei: LinguaScript.jsx. Aus Toolbar entfernt.
+- Toolbar-Buttons auf Icon-only + Tooltips umgestellt (import/audio/edit/marked/file/clear); Suchfeld unverändert. Datei: Toolbar.jsx (Tooltip aus ui/tooltip).
+- Bekannt/erwartet: deaktivierte Toolbar-Buttons zeigen im Leerzustand keinen Tooltip (Radix-Verhalten bei disabled). Bei geladenem Text aktiv + Tooltips sichtbar.
