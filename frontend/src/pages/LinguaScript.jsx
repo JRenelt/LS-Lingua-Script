@@ -10,6 +10,14 @@ import { InterlinearGrid } from "../components/InterlinearGrid";
 import { SettingsDialog } from "../components/SettingsDialog";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { Button } from "../components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogDescription,
+} from "../components/ui/alert-dialog";
 import { useTheme } from "../hooks/useTheme";
 import { useTTS } from "../hooks/useTTS";
 import { useI18n } from "../hooks/useI18n";
@@ -132,6 +140,8 @@ export default function LinguaScript() {
   const [showMarkedOnly, setShowMarkedOnly] = useState(false);
   const [savedStatus, setSavedStatus] = useState("saved");
   const [errorBanner, setErrorBanner] = useState(null);
+  const [dirty, setDirty] = useState(false);
+  const [newSheetOpen, setNewSheetOpen] = useState(false);
   const loadedRef = useRef(false);
 
   // Load persisted state once
@@ -143,6 +153,7 @@ export default function LinguaScript() {
       setTranslations(s.translations || {});
       setMarked(s.marked || {});
       setSettings({ ...DEFAULT_SETTINGS, ...(s.settings || {}) });
+      setDirty(!!s.dirty);
     }
     loadedRef.current = true;
   }, []);
@@ -160,11 +171,11 @@ export default function LinguaScript() {
     if (!settings.autosave) return;
     setSavedStatus("saving");
     const id = setTimeout(() => {
-      saveState({ rawText, title, translations, marked, settings });
+      saveState({ rawText, title, translations, marked, settings, dirty });
       setSavedStatus("saved");
     }, 500);
     return () => clearTimeout(id);
-  }, [rawText, title, translations, marked, settings]);
+  }, [rawText, title, translations, marked, settings, dirty]);
 
   const tokens = useMemo(() => tokenize(rawText), [rawText]);
   const wordCount = tokens.filter((tk) => tk.isWord).length;
@@ -184,6 +195,7 @@ export default function LinguaScript() {
     setMarked({});
     setSearch("");
     setShowMarkedOnly(false);
+    setDirty(true);
     toast.success(t("toast.textLoaded"));
   };
 
@@ -201,10 +213,12 @@ export default function LinguaScript() {
   const handleEditSave = (newTitle, newText) => {
     setTitle(newTitle || deriveTitle(newText));
     setRawText(newText);
+    setDirty(true);
     toast.success(t("toast.textLoaded"));
   };
 
   const toggleMark = (id, word) => {
+    setDirty(true);
     setMarked((m) => {
       const next = { ...m };
       const wasMarked = !!next[id];
@@ -226,6 +240,7 @@ export default function LinguaScript() {
   };
 
   const setTranslation = (id, val) => {
+    setDirty(true);
     setTranslations((tr) => {
       const next = { ...tr };
       if (val) next[id] = val;
@@ -253,9 +268,19 @@ export default function LinguaScript() {
     setMarked({});
     setSearch("");
     setShowMarkedOnly(false);
+    setDirty(false);
     clearState();
     stop();
     toast.info(t("toast.cleared"));
+  };
+
+  const requestNewSheet = () => {
+    if (wordCount === 0) return;
+    if (dirty) {
+      setNewSheetOpen(true);
+      return;
+    }
+    handleClear();
   };
 
   const handleSaveWorkspace = () => {
@@ -271,6 +296,7 @@ export default function LinguaScript() {
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     downloadBlob(blob, `linguascript_${safeName(title)}_${stamp()}.json`);
+    setDirty(false);
     toast.success(t("toast.workspaceSaved"));
   };
 
@@ -286,6 +312,7 @@ export default function LinguaScript() {
         if (data.settings) setSettings({ ...DEFAULT_SETTINGS, ...data.settings });
         setSearch("");
         setShowMarkedOnly(false);
+        setDirty(false);
         toast.success(t("toast.workspaceLoaded"));
       } catch {
         toast.error(t("toast.workspaceLoadFail"));
@@ -346,6 +373,7 @@ export default function LinguaScript() {
         setTitle(base || "Anki");
         setSearch("");
         setShowMarkedOnly(false);
+        setDirty(true);
         toast.success(t("toast.ankiImported"));
       } catch {
         toast.error(t("toast.ankiImportFail"));
@@ -370,6 +398,7 @@ export default function LinguaScript() {
         theme={theme}
         onToggleTheme={toggle}
         onOpenSettings={() => setSettingsOpen(true)}
+        onNewSheet={requestNewSheet}
         onPlay={handlePlay}
         onPause={pauseResume}
         onStop={stop}
@@ -411,7 +440,10 @@ export default function LinguaScript() {
             <Input
               data-testid="text-title-input"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setDirty(true);
+              }}
               placeholder={t("toolbar.titlePlaceholder")}
               className="h-9 w-56 sm:w-72 rounded-full font-display font-medium mb-2"
             />
@@ -458,6 +490,47 @@ export default function LinguaScript() {
         voices={voices}
         onPreviewVoice={previewVoice}
       />
+
+      <AlertDialog open={newSheetOpen} onOpenChange={setNewSheetOpen}>
+        <AlertDialogContent data-testid="new-sheet-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("newSheet.title")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("newSheet.desc")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2 sm:gap-2">
+            <Button
+              data-testid="new-sheet-cancel"
+              variant="outline"
+              className="rounded-full"
+              onClick={() => setNewSheetOpen(false)}
+            >
+              {t("newSheet.cancel")}
+            </Button>
+            <Button
+              data-testid="new-sheet-discard"
+              variant="ghost"
+              className="rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
+              onClick={() => {
+                setNewSheetOpen(false);
+                handleClear();
+              }}
+            >
+              {t("newSheet.discard")}
+            </Button>
+            <Button
+              data-testid="new-sheet-save"
+              className="rounded-full bg-primary hover:bg-primary/90"
+              onClick={() => {
+                setNewSheetOpen(false);
+                handleSaveWorkspace();
+                handleClear();
+              }}
+            >
+              {t("newSheet.save")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

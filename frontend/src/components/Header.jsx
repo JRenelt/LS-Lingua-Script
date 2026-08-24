@@ -10,6 +10,7 @@ export const Header = ({
   theme,
   onToggleTheme,
   onOpenSettings,
+  onNewSheet,
   onPlay,
   onPause,
   onStop,
@@ -30,12 +31,24 @@ export const Header = ({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 flex-wrap">
         <div className="flex items-center gap-2.5 mr-auto">
-          <img
-            src="/logo.png"
-            alt="Lingua-script Logo"
-            data-testid="app-logo"
-            className="h-9 w-9 rounded-xl ring-1 ring-white/20 shadow-sm object-cover"
-          />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                data-testid="app-logo"
+                onClick={onNewSheet}
+                className="rounded-xl transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                aria-label={t("header.newSheet")}
+              >
+                <img
+                  src="/logo.png"
+                  alt="Lingua-script Logo"
+                  className="h-9 w-9 rounded-xl ring-1 ring-white/20 shadow-sm object-cover"
+                />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{t("header.newSheet")}</TooltipContent>
+          </Tooltip>
           <div className="leading-tight">
             <h1 className="font-display font-extrabold text-lg sm:text-xl tracking-tight">
               Lingua<span className="text-sky-300">-script</span>

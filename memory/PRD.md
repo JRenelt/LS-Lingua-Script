@@ -92,3 +92,9 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 
 ## Update 2026-08-24 (Tooltips für deaktivierte Buttons) — getestet iteration_7
 - Deaktivierte Toolbar-Buttons (edit/marked/clear) in <span class="inline-flex"> gewickelt, damit Radix-Tooltips auch bei disabled erscheinen. Datei: Toolbar.jsx. Verifiziert 100%.
+
+## Update 2026-08-24 (Logo = Neues Blatt mit Speicher-Warnung) — getestet iteration_8 (6/6)
+- Klick auf das Header-Logo startet ein neues Blatt (leert Text/Übersetzungen/Markierungen).
+- Bei ungespeicherten Änderungen erscheint zuvor ein AlertDialog (data-testid new-sheet-dialog): Speichern & Neu / Verwerfen & Neu / Abbrechen.
+- Dirty-Tracking: gesetzt bei Import/Edit/Mark/Translate/Titeländerung/Anki-Import; zurückgesetzt bei Arbeitsbereich speichern/laden und Leeren. In localStorage persistiert (übersteht Reload).
+- Dateien: LinguaScript.jsx (dirty, requestNewSheet, AlertDialog), Header.jsx (Logo als Button + Tooltip + aria-label), i18n.js (header.newSheet, newSheet.*).
