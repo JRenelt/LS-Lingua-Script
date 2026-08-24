@@ -3,6 +3,7 @@ import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../components/ui/tooltip";
 import { VolumeControl } from "./VolumeControl";
+import { SpeedControl } from "./SpeedControl";
 import { Moon, Sun, Settings, Play, Pause, Square, Cloud, CloudOff } from "lucide-react";
 import { useI18n } from "../hooks/useI18n";
 
@@ -22,6 +23,8 @@ export const Header = ({
   translatedCount,
   volume,
   onVolumeChange,
+  ttsRate,
+  onRateChange,
 }) => {
   const { t } = useI18n();
   return (
@@ -109,6 +112,7 @@ export const Header = ({
           )}
 
           <VolumeControl volume={volume} onChange={onVolumeChange} />
+          <SpeedControl rate={ttsRate} onChange={onRateChange} />
 
           <div
             data-testid="save-status"

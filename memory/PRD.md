@@ -110,3 +110,8 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 - Satz-Highlight: spokenSentenceIds -> InterlinearGrid .speaking-sentence (dezent), zusätzlich .speaking-word (stark). CSS in App.css (light/dark).
 - Save-As: showSaveFilePicker ist im Vorschau-iframe blockiert; funktioniert nur in eigenem Chrome/Edge-Tab. Hinweis-Toast toast.savedNoPicker (einmal pro Session) wenn Picker nicht verfügbar (nicht top-window oder API fehlt). Fallback = Download.
 - Nicht headless-testbar: TTS-Highlight (keine Stimmen in Testumgebung).
+
+## Update 2026-08-24 (Highlight-Farbe + Geschwindigkeitsregler)
+- Highlight-Farbe des gesprochenen Wortes auf #F4FF52 (Gelb, dunkler Text) geändert; Satz-Highlight in gelbem Ton. App.css (light/dark/a11y).
+- Neuer sichtbarer Geschwindigkeitsregler im Header: components/SpeedControl.jsx (Popover Slider 0.5-2.0 + Presets 0.75/1/1.25/1.5), gebunden an settings.ttsRate. Header.jsx (ttsRate/onRateChange Props), LinguaScript übergibt. i18n header.speed (de/en).
+- Laufende Wiedergabe kann Rate nicht mid-utterance ändern (SpeechSynthesis-Limit); wirkt beim nächsten Play.

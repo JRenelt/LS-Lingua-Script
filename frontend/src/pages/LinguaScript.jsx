@@ -515,6 +515,8 @@ export default function LinguaScript() {
         translatedCount={translatedCount}
         volume={settings.ttsVolume}
         onVolumeChange={(v) => setSettings((s) => ({ ...s, ttsVolume: v }))}
+        ttsRate={settings.ttsRate}
+        onRateChange={(v) => setSettings((s) => ({ ...s, ttsRate: v }))}
       />
 
       <ErrorBanner message={errorBanner} onDismiss={() => setErrorBanner(null)} />
