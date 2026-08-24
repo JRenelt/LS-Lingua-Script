@@ -1,0 +1,32 @@
+{
+  "summary": "Verified Radix tooltips on the empty/home screen for both disabled and enabled toolbar buttons after the <span className='inline-flex'> wrapper fix. All 6 target tooltips render correctly on hover with delayDuration ~200ms.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_results": {
+    "disabled_button_tooltips": {
+      "edit-open-button": "PASS -> 'Bearbeiten'",
+      "filter-marked-toggle": "PASS -> 'Markiert'",
+      "clear-button": "PASS -> 'Arbeitsbereich leeren' (toolbar.clearTitle)"
+    },
+    "enabled_button_tooltips": {
+      "import-text-button": "PASS -> 'Text importieren'",
+      "import-audio-button": "PASS -> 'Audio → Text'",
+      "file-menu-button": "PASS -> 'Datei'"
+    },
+    "search_input_placeholder": "PASS -> 'Wort suchen…'",
+    "console_errors": "None observed"
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Empty-screen tooltip fix verified working. Used mouse hover with 1200ms wait per button and reset by moving mouse to (10,500) between hovers to allow Radix TooltipProvider (delayDuration ~200ms) to reset. Targeted the wrapping <span class='inline-flex'> for disabled buttons via el.closest('span.inline-flex') since disabled buttons have pointer-events:none."
+}

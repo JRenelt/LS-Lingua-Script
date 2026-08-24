@@ -89,3 +89,6 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 - Neue Backend-Download-Endpunkte (live aus DB): GET /api/backup/mongodb (JSON), GET /api/backup/mysql (.sql) — mit Content-Disposition attachment. curl-verifiziert.
 - Frontend: "Datei"-Menü um zwei Einträge erweitert: download-mongodb-item, download-mysql-item (i18n toolbar.dbMongo/dbMysql). Öffnen die Backend-Download-URLs.
 - db_backup/README.md aktualisiert.
+
+## Update 2026-08-24 (Tooltips für deaktivierte Buttons) — getestet iteration_7
+- Deaktivierte Toolbar-Buttons (edit/marked/clear) in <span class="inline-flex"> gewickelt, damit Radix-Tooltips auch bei disabled erscheinen. Datei: Toolbar.jsx. Verifiziert 100%.

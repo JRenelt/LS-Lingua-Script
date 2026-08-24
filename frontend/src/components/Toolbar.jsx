@@ -84,16 +84,18 @@ export const Toolbar = ({
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button
-            data-testid="edit-open-button"
-            size="icon"
-            variant="outline"
-            onClick={onOpenEdit}
-            disabled={!hasText}
-            className="rounded-full h-9 w-9"
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
+          <span className="inline-flex">
+            <Button
+              data-testid="edit-open-button"
+              size="icon"
+              variant="outline"
+              onClick={onOpenEdit}
+              disabled={!hasText}
+              className="rounded-full h-9 w-9"
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+          </span>
         </TooltipTrigger>
         <TooltipContent>{t("toolbar.edit")}</TooltipContent>
       </Tooltip>
@@ -116,15 +118,17 @@ export const Toolbar = ({
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Toggle
-              data-testid="filter-marked-toggle"
-              pressed={showMarkedOnly}
-              onPressedChange={onToggleMarked}
-              disabled={!hasText}
-              className="rounded-full data-[state=on]:bg-[#FFC8C8] data-[state=on]:text-[#7A1C1C] h-9 w-9 p-0"
-            >
-              <Bookmark className="h-4 w-4" />
-            </Toggle>
+            <span className="inline-flex">
+              <Toggle
+                data-testid="filter-marked-toggle"
+                pressed={showMarkedOnly}
+                onPressedChange={onToggleMarked}
+                disabled={!hasText}
+                className="rounded-full data-[state=on]:bg-[#FFC8C8] data-[state=on]:text-[#7A1C1C] h-9 w-9 p-0"
+              >
+                <Bookmark className="h-4 w-4" />
+              </Toggle>
+            </span>
           </TooltipTrigger>
           <TooltipContent>{t("toolbar.marked")}</TooltipContent>
         </Tooltip>
@@ -172,16 +176,18 @@ export const Toolbar = ({
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button
-              data-testid="clear-button"
-              variant="ghost"
-              size="icon"
-              onClick={onClear}
-              disabled={!hasText}
-              className="rounded-full h-9 w-9 text-destructive hover:text-destructive hover:bg-destructive/10"
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
+            <span className="inline-flex">
+              <Button
+                data-testid="clear-button"
+                variant="ghost"
+                size="icon"
+                onClick={onClear}
+                disabled={!hasText}
+                className="rounded-full h-9 w-9 text-destructive hover:text-destructive hover:bg-destructive/10"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </span>
           </TooltipTrigger>
           <TooltipContent>{t("toolbar.clearTitle")}</TooltipContent>
         </Tooltip>
