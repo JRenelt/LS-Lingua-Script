@@ -21,8 +21,11 @@ import {
   FolderUp,
   FileDown,
   FileUp,
+  Database,
 } from "lucide-react";
 import { useI18n } from "../hooks/useI18n";
+
+const BACKEND = process.env.REACT_APP_BACKEND_URL;
 
 export const Toolbar = ({
   onOpenImport,
@@ -150,6 +153,19 @@ export const Toolbar = ({
             </DropdownMenuItem>
             <DropdownMenuItem data-testid="import-anki-item" onClick={() => ankiRef.current?.click()}>
               <FileUp className="h-4 w-4 mr-2" /> {t("toolbar.importAnki")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              data-testid="download-mongodb-item"
+              onClick={() => window.open(`${BACKEND}/api/backup/mongodb`, "_blank")}
+            >
+              <Database className="h-4 w-4 mr-2" /> {t("toolbar.dbMongo")}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              data-testid="download-mysql-item"
+              onClick={() => window.open(`${BACKEND}/api/backup/mysql`, "_blank")}
+            >
+              <Database className="h-4 w-4 mr-2" /> {t("toolbar.dbMysql")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

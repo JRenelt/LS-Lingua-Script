@@ -82,3 +82,10 @@ Cross-platform interactive vocabulary & translation study tool (PWA). Parse text
 - Titel-Eingabefeld in die Übersetzungsansicht verschoben: linksbündig, direkt ÜBER dem Hinweissatz (verifiziert: title top 132.5 < hint top 176.5, beide x=84). Datei: LinguaScript.jsx. Aus Toolbar entfernt.
 - Toolbar-Buttons auf Icon-only + Tooltips umgestellt (import/audio/edit/marked/file/clear); Suchfeld unverändert. Datei: Toolbar.jsx (Tooltip aus ui/tooltip).
 - Bekannt/erwartet: deaktivierte Toolbar-Buttons zeigen im Leerzustand keinen Tooltip (Radix-Verhalten bei disabled). Bei geladenem Text aktiv + Tooltips sichtbar.
+
+## Update 2026-08-24 (DB-Backup + MySQL-Export)
+- MongoDB-Backup aktualisiert: backend/db_backup/translation_cache.json (21 Datensätze) + restore_db.sh.
+- MySQL-Struktur+Daten: backend/db_backup/mysql_backup.sql (DB lingua_script, Tabelle translation_cache, translations als JSON-Spalte; normalisierte Alternative auskommentiert) + generate_mysql.py Generator.
+- Neue Backend-Download-Endpunkte (live aus DB): GET /api/backup/mongodb (JSON), GET /api/backup/mysql (.sql) — mit Content-Disposition attachment. curl-verifiziert.
+- Frontend: "Datei"-Menü um zwei Einträge erweitert: download-mongodb-item, download-mysql-item (i18n toolbar.dbMongo/dbMysql). Öffnen die Backend-Download-URLs.
+- db_backup/README.md aktualisiert.

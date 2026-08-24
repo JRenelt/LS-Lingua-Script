@@ -1,6 +1,7 @@
 from fastapi import FastAPI, APIRouter, UploadFile, File, Form, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import io
@@ -99,6 +100,88 @@ def _parse_candidates(raw: str) -> List[str]:
 @api_router.get("/")
 async def root():
     return {"message": "Lingua-script API"}
+
+
+def _iso_to_mysql_dt(iso: str) -> str:
+    if not iso:
+        return "NULL"
+    try:
+        dt = datetime.fromisoformat(str(iso).replace("Z", "+00:00")).astimezone(timezone.utc)
+        return "'" + dt.strftime("%Y-%m-%d %H:%M:%S") + "'"
+    except Exception:
+        return "NULL"
+
+
+def _sql_esc(s: str) -> str:
+    return str(s).replace("\\", "\\\\").replace("'", "''")
+
+
+@api_router.get("/backup/mongodb")
+async def backup_mongodb():
+    """Live-Backup der MongoDB-Sammlung translation_cache als JSON-Download."""
+    docs = await db.translation_cache.find().to_list(100000)
+    for d in docs:
+        d["_id"] = {"$oid": str(d["_id"])}
+    payload = json.dumps(docs, ensure_ascii=False, indent=2)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    return Response(
+        content=payload,
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="linguascript_mongodb_{stamp}.json"'},
+    )
+
+
+@api_router.get("/backup/mysql")
+async def backup_mysql():
+    """Live-Export als MySQL-Dump (Struktur + Daten) der translation_cache."""
+    docs = await db.translation_cache.find().to_list(100000)
+    stamp_h = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    lines = [
+        "-- Lingua-script - MySQL-Struktur & Daten (aus MongoDB translation_cache)",
+        f"-- Erzeugt: {stamp_h} UTC",
+        f"-- Datensaetze: {len(docs)}",
+        "",
+        "SET NAMES utf8mb4;",
+        "SET time_zone = '+00:00';",
+        "",
+        "CREATE DATABASE IF NOT EXISTS `lingua_script` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;",
+        "USE `lingua_script`;",
+        "",
+        "DROP TABLE IF EXISTS `translation_cache`;",
+        "CREATE TABLE `translation_cache` (",
+        "  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,",
+        "  `cache_key` VARCHAR(255) NOT NULL,",
+        "  `word` VARCHAR(255) NOT NULL,",
+        "  `source_lang` VARCHAR(64) NOT NULL,",
+        "  `target_lang` VARCHAR(64) NOT NULL,",
+        "  `translations` JSON NOT NULL,",
+        "  `updated_at` DATETIME NULL,",
+        "  PRIMARY KEY (`id`),",
+        "  UNIQUE KEY `uq_cache_key` (`cache_key`),",
+        "  KEY `idx_word` (`word`)",
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+        "",
+    ]
+    for d in docs:
+        key = _sql_esc(d.get("key", ""))
+        word = _sql_esc(d.get("word", ""))
+        src = _sql_esc(d.get("source_lang", ""))
+        tgt = _sql_esc(d.get("target_lang", ""))
+        tr = _sql_esc(json.dumps(d.get("translations", []), ensure_ascii=False))
+        upd = _iso_to_mysql_dt(d.get("updated_at", ""))
+        lines.append(
+            "INSERT INTO `translation_cache` "
+            "(`cache_key`,`word`,`source_lang`,`target_lang`,`translations`,`updated_at`) VALUES "
+            f"('{key}','{word}','{src}','{tgt}','{tr}',{upd});"
+        )
+    lines.append("")
+    payload = "\n".join(lines)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    return Response(
+        content=payload,
+        media_type="application/sql",
+        headers={"Content-Disposition": f'attachment; filename="linguascript_mysql_{stamp}.sql"'},
+    )
 
 
 async def _translate_libre(word: str, req: "TranslateRequest") -> List[str]:

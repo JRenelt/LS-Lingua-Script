@@ -24,6 +24,8 @@ const STRINGS = {
     "toolbar.loadWorkspace": "Arbeitsstand laden",
     "toolbar.exportAnki": "Anki-Export",
     "toolbar.importAnki": "Anki-Import",
+    "toolbar.dbMongo": "DB-Backup herunterladen (MongoDB)",
+    "toolbar.dbMysql": "MySQL-Struktur herunterladen (.sql)",
 
     "import.title": "Text importieren",
     "import.desc": "Aus der Zwischenablage einfügen, eine .txt-Datei hochladen oder mit einem Beispiel starten.",
@@ -143,6 +145,8 @@ const STRINGS = {
     "toolbar.loadWorkspace": "Load workspace",
     "toolbar.exportAnki": "Anki export",
     "toolbar.importAnki": "Anki import",
+    "toolbar.dbMongo": "Download DB backup (MongoDB)",
+    "toolbar.dbMysql": "Download MySQL structure (.sql)",
 
     "import.title": "Import Text",
     "import.desc": "Paste from clipboard, upload a .txt file, or start from a sample.",
